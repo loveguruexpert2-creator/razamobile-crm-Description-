@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RazaMobile CRM</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f1f5f9;color:#172033}
+header{background:#142b50;color:white;padding:22px}
+header h2{margin:0}
+header p{margin:7px 0 0;color:#dce8ff}
+main{padding:16px;max-width:850px;margin:auto}
+.card{background:white;padding:17px;border-radius:12px;margin:14px 0;box-shadow:0 2px 9px #0001}
+input,select,textarea,button{width:100%;padding:12px;margin:7px 0;border:1px solid #ccd4df;border-radius:7px;font-size:15px}
+button{background:#1765cf;color:white;border:0;font-weight:bold}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#e5efff;padding:17px;border-radius:10px}
+.stat strong{font-size:24px;display:block}
+</style>
+</head>
+<body>
+<header>
+<h2>RazaMobile CRM</h2>
+<p>Repairing Service Center | Dashboard</p>
+</header>
+<main>
+<h3>डैशबोर्ड / Dashboard</h3>
+<div class="stats">
+<div class="stat">Total Customers<strong id="total">0</strong></div>
+<div class="stat">New Repairs<strong id="repairs">0</strong></div>
+</div>
+
+<div class="card">
+<h3>नया ग्राहक / New Customer</h3>
+<form id="customerForm">
+<input id="name" placeholder="Customer का नाम" required>
+<input id="phone" placeholder="Mobile Number" required>
+<input id="model" placeholder="Mobile Model" required>
+<textarea id="problem" placeholder="Mobile की समस्या"></textarea>
+<label>मोबाइल की फोटो</label>
+<input id="photo" type="file" accept="image/*">
+<label>Parts की Drawing / फोटो</label>
+<input id="drawing" type="file" accept="image/*">
+<select id="status">
+<option>Received</option>
+<option>Checking</option>
+<option>Repairing</option>
+<option>Completed</option>
+<option>Delivered</option>
+</select>
+<input id="cost" type="number" placeholder="Total Repair Cost">
+<input id="paid" type="number" placeholder="Paid Amount">
+<button type="submit">Save Customer</button>
+</form>
+</div>
+
+<div class="card">
+<h3>Customer Records</h3>
+<div id="records">अभी कोई ग्राहक नहीं है।</div>
+</div>
+</main>
+<script>
+let customers=JSON.parse(localStorage.getItem('razamobile')||'[]');
+function render(){
+document.getElementById('total').textContent=customers.length;
+document.getElementById('repairs').textContent=customers.filter(c=>c.status!=='Delivered').length;
+document.getElementById('records').innerHTML=customers.map((c,i)=>`
+<div class="card">
+<b>${c.name}</b><br>
+Mobile: ${c.phone}<br>
+Model: ${c.model}<br>
+Problem: ${c.problem}<br>
+Status: ${c.status}<br>
+Total: ₹${c.cost} | Paid: ₹${c.paid}<br>
+Remaining: ₹${Math.max(0,c.cost-c.paid)}
+<button onclick="deleteCustomer(${i})">Delete</button>
+</div>`).join('')||'अभी कोई ग्राहक नहीं है।';
+}
+document.getElementById('customerForm').addEventListener('submit',async e=>{
+e.preventDefault();
+let photo=document.getElementById('photo').files[0];
+let drawing=document.getElementById('drawing').files[0];
+function read(f){return new Promise(resolve=>{if(!f)return resolve('');let r=new FileReader();r.onload=()=>resolve(r.result);r.readAsDataURL(f);});}
+customers.push({
+name:name.value,phone:phone.value,model:model.value,
+problem:problem.value,status:status.value,
+cost:Number(cost.value||0),paid:Number(paid.value||0),
+photo:await read(photo),drawing:await read(drawing)
+});
+localStorage.setItem('razamobile',JSON.stringify(customers));
+e.target.reset();render();
+});
+function deleteCustomer(i){
+if(confirm('Delete this customer?')){
+customers.splice(i,1);
+localStorage.setItem('razamobile',JSON.stringify(customers));
+render();
+}}
+render();
+</script>
+</body>
+</html>
