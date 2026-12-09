@@ -5,3 +5,360 @@ Repairing status
 Customer की payment और बाकी रकम
 3 Staff के सीमित Login
 Hindi + English Dashboard
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RazaMobile CRM</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172033}
+header{background:#102b50;color:white;padding:20px}
+header h1{margin:0;font-size:25px}
+header p{margin:6px 0 0;color:#cbd5e1}
+nav{display:flex;gap:10px;flex-wrap:wrap;padding:15px;background:white}
+button{border:0;padding:11px 16px;border-radius:8px;background:#1455a0;color:white;cursor:pointer;font-weight:bold}
+button.secondary{background:#64748b}
+button.danger{background:#dc3545}
+main{max-width:1100px;margin:auto;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.stat,.panel{background:white;padding:18px;border-radius:12px;box-shadow:0 2px 9px #0000000b}
+.stat strong{display:block;font-size:25px;margin-top:8px;color:#1455a0}
+.panel{margin-bottom:18px}
+h2{margin-top:0;font-size:19px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:7px;font-size:15px;background:white}
+textarea{min-height:75px}
+label{font-size:14px;font-weight:bold}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:700px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #e2e8f0;font-size:14px}
+th{background:#f8fafc}
+.tag{padding:5px 8px;border-radius:20px;background:#e0edff;color:#1455a0;font-size:12px}
+.hidden{display:none}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+small{color:#64748b}
+#message{margin-top:10px;color:#087443}
+@media(max-width:600px){
+main{padding:10px}
+form{grid-template-columns:1fr}
+.field.full{grid-column:auto}
+header h1{font-size:21px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>RazaMobile CRM</h1>
+<p>Repairing Service Center | Customer Management</p>
+</header>
+
+<nav>
+<button onclick="showPage('dashboard')" id="navDash">Dashboard</button>
+<button onclick="showPage('add')" id="navAdd">+ New Repair</button>
+<button onclick="showPage('records')" id="navRecords">Customer Records</button>
+<button class="secondary" onclick="toggleLanguage()" id="langBtn">हिंदी</button>
+</nav>
+
+<main>
+
+<section id="dashboard">
+<div class="stats">
+<div class="stat"><span id="sCustomers">Total Customers</span><strong id="total">0</strong></div>
+<div class="stat"><span id="sPending">Pending Repairs</span><strong id="pending">0</strong></div>
+<div class="stat"><span id="sDone">Completed Repairs</span><strong id="completed">0</strong></div>
+<div class="stat"><span id="sDue">Remaining Payment</span><strong id="due">₹0</strong></div>
+</div>
+<div class="panel">
+<h2 id="recentTitle">Recent Repairs</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Customer</th><th>Phone Model</th><th>Status</th><th>Remaining</th></tr></thead>
+<tbody id="recent"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="add" class="hidden">
+<div class="panel">
+<h2 id="formTitle">New Repair Entry</h2>
+<form id="repairForm">
+<div class="field">
+<label id="lName">Customer Name *</label>
+<input id="name" required>
+</div>
+<div class="field">
+<label id="lMobile">Customer Mobile *</label>
+<input id="mobile" type="tel" required>
+</div>
+<div class="field">
+<label id="lModel">Mobile Model *</label>
+<input id="model" required>
+</div>
+<div class="field">
+<label id="lProblem">Repair Problem *</label>
+<input id="problem" required>
+</div>
+<div class="field">
+<label id="lStatus">Repairing Status</label>
+<select id="status">
+<option value="Pending">Pending</option>
+<option value="In Progress">In Progress</option>
+<option value="Completed">Completed</option>
+</select>
+</div>
+<div class="field">
+<label id="lStaff">Staff Name</label>
+<select id="staff">
+<option>Owner</option>
+<option>Staff 1</option>
+<option>Staff 2</option>
+<option>Staff 3</option>
+</select>
+</div>
+<div class="field">
+<label id="lBill">Total Bill (₹)</label>
+<input id="bill" type="number" min="0" value="0">
+</div>
+<div class="field">
+<label id="lAdvance">Advance Payment (₹)</label>
+<input id="advance" type="number" min="0" value="0">
+</div>
+<div class="field">
+<label id="lPhoto">Mobile Photo</label>
+<input id="photo" type="file" accept="image/*">
+</div>
+<div class="field">
+<label id="lDrawing">Parts Drawing / Image</label>
+<input id="drawing" type="file" accept="image/*">
+</div>
+<div class="field full">
+<label id="lNotes">Additional Notes</label>
+<textarea id="notes"></textarea>
+</div>
+<div class="field full">
+<button type="submit" id="saveBtn">Save Customer Record</button>
+<div id="message"></div>
+</div>
+</form>
+</div>
+</section>
+
+<section id="records" class="hidden">
+<div class="panel">
+<h2 id="recordsTitle">All Customer Records</h2>
+<input id="search" placeholder="Search customer / mobile / model..." oninput="render()">
+<div class="table-wrap" style="margin-top:15px">
+<table>
+<thead>
+<tr>
+<th>Customer</th><th>Mobile</th><th>Model</th><th>Problem</th>
+<th>Status</th><th>Bill</th><th>Paid</th><th>Due</th><th>Staff</th><th>Action</th>
+</tr>
+</thead>
+<tbody id="recordsBody"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+</main>
+
+<script>
+let customers=JSON.parse(localStorage.getItem('razaCustomers')||'[]');
+let hindi=false;
+
+function saveData(){
+localStorage.setItem('razaCustomers',JSON.stringify(customers));
+}
+
+function showPage(page){
+['dashboard','add','records'].forEach(p=>{
+document.getElementById(p).classList.toggle('hidden',p!==page);
+});
+render();
+}
+
+function money(n){
+return '₹'+Number(n||0).toLocaleString('en-IN');
+}
+
+function render(){
+let total=customers.length;
+let pending=customers.filter(c=>c.status!=='Completed').length;
+let completed=customers.filter(c=>c.status==='Completed').length;
+let due=customers.reduce((a,c)=>a+Math.max(0,Number(c.bill)-Number(c.advance)),0);
+
+document.getElementById('total').textContent=total;
+document.getElementById('pending').textContent=pending;
+document.getElementById('completed').textContent=completed;
+document.getElementById('due').textContent=money(due);
+
+document.getElementById('recent').innerHTML=customers.slice(-5).reverse().map(c=>`
+<tr><td>${esc(c.name)}</td><td>${esc(c.model)}</td>
+<td><span class="tag">${esc(c.status)}</span></td>
+<td>${money(Math.max(0,c.bill-c.advance))}</td></tr>
+`).join('')||'<tr><td colspan="4">No records yet</td></tr>';
+
+let q=(document.getElementById('search')?.value||'').toLowerCase();
+let filtered=customers.filter(c=>
+[c.name,c.mobile,c.model,c.problem].join(' ').toLowerCase().includes(q)
+);
+
+document.getElementById('recordsBody').innerHTML=filtered.map(c=>`
+<tr>
+<td>${esc(c.name)}</td>
+<td>${esc(c.mobile)}</td>
+<td>${esc(c.model)}</td>
+<td>${esc(c.problem)}</td>
+<td><span class="tag">${esc(c.status)}</span></td>
+<td>${money(c.bill)}</td>
+<td>${money(c.advance)}</td>
+<td>${money(Math.max(0,c.bill-c.advance))}</td>
+<td>${esc(c.staff)}</td>
+<td><div class="actions">
+<button onclick="viewRecord('${c.id}')">View</button>
+<button class="danger" onclick="deleteRecord('${c.id}')">Delete</button>
+</div></td>
+</tr>`).join('')||'<tr><td colspan="10">No customer records found</td></tr>';
+}
+
+function esc(v){
+return String(v??'').replace(/[&<>"']/g,s=>({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[s]));
+}
+
+async function readImage(file){
+if(!file)return '';
+if(file.size>700000){
+throw new Error('Image must be smaller than 700 KB');
+}
+return new Promise((resolve,reject)=>{
+let reader=new FileReader();
+reader.onload=()=>resolve(reader.result);
+reader.onerror=reject;
+reader.readAsDataURL(file);
+});
+}
+
+document.getElementById('repairForm').addEventListener('submit',async function(e){
+e.preventDefault();
+try{
+let bill=Number(document.getElementById('bill').value||0);
+let advance=Number(document.getElementById('advance').value||0);
+if(advance>bill){
+alert('Advance cannot be greater than total bill.');
+return;
+}
+
+let photo=await readImage(document.getElementById('photo').files[0]);
+let drawing=await readImage(document.getElementById('drawing').files[0]);
+
+let customer={
+id:Date.now().toString(),
+name:document.getElementById('name').value.trim(),
+mobile:document.getElementById('mobile').value.trim(),
+model:document.getElementById('model').value.trim(),
+problem:document.getElementById('problem').value.trim(),
+status:document.getElementById('status').value,
+staff:document.getElementById('staff').value,
+bill,advance,photo,drawing,
+notes:document.getElementById('notes').value,
+date:new Date().toLocaleDateString()
+};
+
+customers.push(customer);
+saveData();
+this.reset();
+document.getElementById('bill').value=0;
+document.getElementById('advance').value=0;
+document.getElementById('message').textContent='Customer record saved successfully!';
+render();
+}catch(err){
+alert(err.message||'Could not save record. Storage may be full.');
+}
+});
+
+function viewRecord(id){
+let c=customers.find(x=>x.id===id);
+if(!c)return;
+let details=
+'Customer: '+c.name+
+'\nMobile: '+c.mobile+
+'\nModel: '+c.model+
+'\nProblem: '+c.problem+
+'\nStatus: '+c.status+
+'\nStaff: '+c.staff+
+'\nBill: '+money(c.bill)+
+'\nPaid: '+money(c.advance)+
+'\nRemaining: '+money(Math.max(0,c.bill-c.advance))+
+'\nNotes: '+c.notes+
+'\nDate: '+c.date;
+alert(details);
+if(c.photo||c.drawing){
+let win=window.open('','_blank');
+if(win){
+win.document.write('<h3>Customer Images</h3>');
+if(c.photo)win.document.write('<p>Mobile Photo</p><img style="max-width:95%" src="'+c.photo+'">');
+if(c.drawing)win.document.write('<p>Parts Drawing</p><img style="max-width:95%" src="'+c.drawing+'">');
+}
+}
+}
+
+function deleteRecord(id){
+if(confirm('Delete this customer record?')){
+customers=customers.filter(c=>c.id!==id);
+saveData();
+render();
+}
+}
+
+const translations={
+en:{
+navDash:'Dashboard',navAdd:'+ New Repair',navRecords:'Customer Records',
+sCustomers:'Total Customers',sPending:'Pending Repairs',
+sDone:'Completed Repairs',sDue:'Remaining Payment',
+recentTitle:'Recent Repairs',formTitle:'New Repair Entry',
+lName:'Customer Name *',lMobile:'Customer Mobile *',
+lModel:'Mobile Model *',lProblem:'Repair Problem *',
+lStatus:'Repairing Status',lStaff:'Staff Name',
+lBill:'Total Bill (₹)',lAdvance:'Advance Payment (₹)',
+lPhoto:'Mobile Photo',lDrawing:'Parts Drawing / Image',
+lNotes:'Additional Notes',saveBtn:'Save Customer Record',
+recordsTitle:'All Customer Records'
+},
+hi:{
+navDash:'डैशबोर्ड',navAdd:'+ नई रिपेयर',navRecords:'ग्राहक रिकॉर्ड',
+sCustomers:'कुल ग्राहक',sPending:'बाकी रिपेयर',
+sDone:'पूरी रिपेयर',sDue:'बाकी पेमेंट',
+recentTitle:'हाल की रिपेयर',formTitle:'नई रिपेयर एंट्री',
+lName:'ग्राहक का नाम *',lMobile:'ग्राहक मोबाइल नंबर *',
+lModel:'मोबाइल मॉडल *',lProblem:'मोबाइल की समस्या *',
+lStatus:'रिपेयरिंग स्टेटस',lStaff:'स्टाफ का नाम',
+lBill:'कुल बिल (₹)',lAdvance:'एडवांस पेमेंट (₹)',
+lPhoto:'मोबाइल फोटो',lDrawing:'पार्ट्स ड्राइंग / फोटो',
+lNotes:'अन्य जानकारी',saveBtn:'ग्राहक रिकॉर्ड सेव करें',
+recordsTitle:'सभी ग्राहक रिकॉर्ड'
+}
+};
+
+function toggleLanguage(){
+hindi=!hindi;
+let t=hindi?translations.hi:translations.en;
+Object.keys(t).forEach(id=>{
+document.getElementById(id).textContent=t[id];
+});
+document.getElementById('langBtn').textContent=hindi?'English':'हिंदी';
+}
+
+render();
+</script>
+</body>
+</html>
