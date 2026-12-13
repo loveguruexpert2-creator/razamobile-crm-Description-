@@ -115,7 +115,7 @@ document.getElementById('loginForm').addEventListener('submit',async e=>{
  if(error){msg.className='error';msg.textContent='Login failed: '+error.message;return}
  currentUser=data.user;
  const {data:roleRow,error:roleError}=await db.from('user_roles').select('full_name,role,active').eq('user_id',currentUser.id).maybeSingle();
- if(roleError||!roleRow||!roleRow.active){await db.auth.signOut();currentUser=null;msg.className='error';msg.textContent='Access not assigned. Please contact Owner.';return}
+ if(roleError||!roleRow||!roleRow.active){await db.auth.signOut();currentUser=null;msg.className='error';msg.textContent = roleError ? 'Role lookup error: ' + roleError.message : (!roleRow ? 'No role record found for this login.' : 'This account is inactive.');return}
  currentRole=roleRow.role;currentName=roleRow.full_name;
  document.getElementById('loginPanel').classList.add('hidden');document.getElementById('appPanel').classList.remove('hidden');
  document.getElementById('logoutBtn').classList.remove('hidden');document.getElementById('who').classList.remove('hidden');document.getElementById('who').textContent=currentName+' ('+currentRole+')';
