@@ -22,6 +22,8 @@ textarea{min-height:70px}.table-wrap{overflow-x:auto}table{border-collapse:colla
 th,td{text-align:left;padding:10px;border-bottom:1px solid #e2e8f0;font-size:14px}th{background:#f8fafc}
 .hidden{display:none!important}.muted{color:#64748b}.error{color:#b42318}.success{color:#087443}
 #loginPanel{max-width:430px;margin:55px auto}.top-actions{display:flex;gap:8px;align-items:center}
+.password-wrap{display:flex;gap:7px}.password-wrap input{flex:1;min-width:0}.password-wrap button{white-space:nowrap}
+.linkbtn{background:transparent;color:#1455a0;padding:7px 0;text-align:left}
 @media(max-width:600px){form{grid-template-columns:1fr}.full{grid-column:auto}header h1{font-size:21px}}
 </style>
 </head>
@@ -30,25 +32,30 @@ th,td{text-align:left;padding:10px;border-bottom:1px solid #e2e8f0;font-size:14p
  <div><h1>RazaMobile CRM</h1><p>Repairing Service Center | Customer Management</p></div>
  <div class="top-actions"><span id="who" class="hidden"></span><button id="langBtn" class="secondary" onclick="toggleLanguage()">हिंदी</button><button id="logoutBtn" class="secondary hidden" onclick="logout()">Logout</button></div>
 </header>
-
 <main>
 <section id="loginPanel" class="panel">
  <h2 id="loginTitle">Staff / Owner Login</h2>
  <p class="muted" id="loginHint">Owner: enter email. Staff: enter username.</p>
  <form id="loginForm">
   <div class="field full"><label id="loginLabel">Email or Username</label><input id="loginId" autocomplete="username" required></div>
-  <div class="field full"><label id="passwordLabel">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required></div>
-  <div class="field full"><button type="submit" id="loginBtn">Login</button><div id="loginMessage"></div></div>
+  <div class="field full"><label id="passwordLabel">Password</label><div class="password-wrap"><input id="loginPassword" type="password" autocomplete="current-password" required><button type="button" class="secondary" id="eyeBtn" onclick="togglePassword()">Show</button></div></div>
+  <div class="field full"><button type="submit" id="loginBtn">Login</button><button type="button" class="linkbtn" onclick="forgotPassword()">Forgot / Reset Password?</button><div id="loginMessage"></div></div>
  </form>
 </section>
-
+<section id="resetPanel" class="panel hidden" style="max-width:430px;margin:55px auto">
+ <h2>Set New Password</h2>
+ <form id="resetForm">
+  <div class="field full"><label>New password</label><input id="newPassword" type="password" minlength="6" required autocomplete="new-password"></div>
+  <div class="field full"><label>Confirm new password</label><input id="confirmPassword" type="password" minlength="6" required autocomplete="new-password"></div>
+  <div class="field full"><button type="submit">Update Password</button><div id="resetMessage"></div></div>
+ </form>
+</section>
 <section id="appPanel" class="hidden">
  <nav>
   <button onclick="showPage('dashboard')" id="navDash">Dashboard</button>
   <button onclick="showPage('add')" id="navAdd">+ New Repair</button>
   <button onclick="showPage('records')" id="navRecords">Customer Records</button>
  </nav>
-
  <section id="dashboard">
   <div class="grid">
    <div class="stat"><span id="sCustomers">Total Repairs</span><strong id="total">0</strong></div>
@@ -61,7 +68,6 @@ th,td{text-align:left;padding:10px;border-bottom:1px solid #e2e8f0;font-size:14p
    <thead><tr><th>Customer</th><th>Model</th><th>Status</th><th>Due</th></tr></thead><tbody id="recent"></tbody>
   </table></div></div>
  </section>
-
  <section id="add" class="hidden">
   <div class="panel"><h2 id="formTitle">New Repair Entry</h2>
    <form id="repairForm">
@@ -78,7 +84,6 @@ th,td{text-align:left;padding:10px;border-bottom:1px solid #e2e8f0;font-size:14p
    </form>
   </div>
  </section>
-
  <section id="records" class="hidden">
   <div class="panel"><h2 id="recordsTitle">All Customer Records</h2>
    <input id="search" placeholder="Search customer / mobile / model..." oninput="renderRecords()">
@@ -90,13 +95,13 @@ th,td{text-align:left;padding:10px;border-bottom:1px solid #e2e8f0;font-size:14p
  </section>
 </section>
 </main>
-
 <script>
 const SUPABASE_URL = 'https://acwbjfmiccdbnlynkmzm.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_P2xxqCj29JspjcLrnJ17_Q_ll0c8ElB';
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+ auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+});
 let currentUser = null, currentRole = null, currentName = '', jobs = [], hindi = false;
-
 const words = {
  en:{loginTitle:'Staff / Owner Login',loginHint:'Owner: enter email. Staff: enter username.',loginLabel:'Email or Username',passwordLabel:'Password',loginBtn:'Login',navDash:'Dashboard',navAdd:'+ New Repair',navRecords:'Customer Records',sCustomers:'Total Repairs',sPending:'Pending Repairs',sProgress:'In Progress',sDone:'Completed Repairs',sDue:'Remaining Payment',recentTitle:'Recent Repairs',formTitle:'New Repair Entry',lName:'Customer Name *',lMobile:'Customer Mobile *',lModel:'Mobile Model *',lProblem:'Repair Problem *',lStatus:'Repairing Status',lStaff:'Staff Name',lBill:'Total Bill (₹)',lAdvance:'Advance Payment (₹)',lNotes:'Additional Notes',saveBtn:'Save Customer Record',recordsTitle:'All Customer Records',search:'Search customer / mobile / model...',logout:'Logout'},
  hi:{loginTitle:'स्टाफ / ओनर लॉगिन',loginHint:'ओनर: ईमेल डालें। स्टाफ: यूजरनेम डालें।',loginLabel:'ईमेल या यूजरनेम',passwordLabel:'पासवर्ड',loginBtn:'लॉगिन करें',navDash:'डैशबोर्ड',navAdd:'+ नई रिपेयर',navRecords:'ग्राहक रिकॉर्ड',sCustomers:'कुल रिपेयर',sPending:'बाकी रिपेयर',sProgress:'काम जारी',sDone:'पूरी रिपेयर',sDue:'बाकी पेमेंट',recentTitle:'हाल की रिपेयर',formTitle:'नई रिपेयर एंट्री',lName:'ग्राहक का नाम *',lMobile:'ग्राहक मोबाइल नंबर *',lModel:'मोबाइल मॉडल *',lProblem:'मोबाइल की समस्या *',lStatus:'रिपेयरिंग स्टेटस',lStaff:'स्टाफ का नाम',lBill:'कुल बिल (₹)',lAdvance:'एडवांस पेमेंट (₹)',lNotes:'अन्य जानकारी',saveBtn:'ग्राहक रिकॉर्ड सेव करें',recordsTitle:'सभी ग्राहक रिकॉर्ड',search:'ग्राहक / मोबाइल / मॉडल खोजें...',logout:'लॉगआउट'}
@@ -108,18 +113,51 @@ function esc(v){return String(v??'').replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&l
 function due(j){return Math.max(0,Number(j.total_bill??j.final_cost??0)-Number(j.advance_payment??0))}
 function showPage(p){['dashboard','add','records'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==p));if(p==='records')renderRecords()}
 function loginEmail(value){const v=value.trim().toLowerCase();return v.includes('@')?v:v+'@razamobile.local'}
+function togglePassword(){const p=document.getElementById('loginPassword'),b=document.getElementById('eyeBtn');p.type=p.type==='password'?'text':'password';b.textContent=p.type==='password'?'Show':'Hide'}
+async function showLoggedIn(user){
+ currentUser=user;
+ const {data:roleRow,error:roleError}=await db.from('user_roles').select('full_name,role,active').eq('user_id',user.id).maybeSingle();
+ if(roleError||!roleRow||!roleRow.active){
+  currentUser=null;
+  document.getElementById('loginPanel').classList.remove('hidden');
+  document.getElementById('appPanel').classList.add('hidden');
+  const msg=document.getElementById('loginMessage');msg.className='error';msg.textContent=roleError?'Role lookup error: '+roleError.message:'No active role found for this account.';
+  await db.auth.signOut();return;
+ }
+ currentRole=roleRow.role;currentName=roleRow.full_name;
+ document.getElementById('loginPanel').classList.add('hidden');document.getElementById('resetPanel').classList.add('hidden');document.getElementById('appPanel').classList.remove('hidden');
+ document.getElementById('logoutBtn').classList.remove('hidden');document.getElementById('who').classList.remove('hidden');document.getElementById('who').textContent=currentName+' ('+currentRole+')';
+ await loadJobs();showPage('dashboard');
+}
 document.getElementById('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();const msg=document.getElementById('loginMessage');msg.className='';msg.textContent='Checking login...';
  const email=loginEmail(document.getElementById('loginId').value),password=document.getElementById('loginPassword').value;
  const {data,error}=await db.auth.signInWithPassword({email,password});
  if(error){msg.className='error';msg.textContent='Login failed: '+error.message;return}
- currentUser=data.user;
- const {data:roleRow,error:roleError}=await db.from('user_roles').select('full_name,role,active').eq('user_id',currentUser.id).maybeSingle();
- if(roleError||!roleRow||!roleRow.active){await db.auth.signOut();currentUser=null;msg.className='error';msg.textContent = roleError ? 'Role lookup error: ' + roleError.message : (!roleRow ? 'No role record found for this login.' : 'This account is inactive.');return}
- currentRole=roleRow.role;currentName=roleRow.full_name;
- document.getElementById('loginPanel').classList.add('hidden');document.getElementById('appPanel').classList.remove('hidden');
- document.getElementById('logoutBtn').classList.remove('hidden');document.getElementById('who').classList.remove('hidden');document.getElementById('who').textContent=currentName+' ('+currentRole+')';
- await loadJobs();showPage('dashboard');
+ await showLoggedIn(data.user);
+});
+async function forgotPassword(){
+ const raw=document.getElementById('loginId').value.trim();
+ if(!raw){const m=document.getElementById('loginMessage');m.className='error';m.textContent='Pehle Owner ka registered email likhiye.';return}
+ if(!raw.includes('@')){const m=document.getElementById('loginMessage');m.className='error';m.textContent='Staff username par reset email nahi aa sakta. Owner ka registered email use karein.';return}
+ const m=document.getElementById('loginMessage');m.className='';m.textContent='Reset email bhej rahe hain...';
+ const redirectTo=window.location.origin+window.location.pathname;
+ const {error}=await db.auth.resetPasswordForEmail(raw,{redirectTo});
+ if(error){m.className='error';m.textContent='Reset request failed: '+error.message}
+ else{m.className='success';m.textContent='Agar email registered hai to reset link bhej diya gaya hai. Inbox/Spam check karein.'}
+}
+document.getElementById('resetForm').addEventListener('submit',async e=>{
+ e.preventDefault();const p=document.getElementById('newPassword').value,c=document.getElementById('confirmPassword').value,m=document.getElementById('resetMessage');
+ if(p!==c){m.className='error';m.textContent='Passwords match nahi karte.';return}
+ const {error}=await db.auth.updateUser({password:p});
+ if(error){m.className='error';m.textContent='Password update failed: '+error.message;return}
+ m.className='success';m.textContent='Password update ho gaya. Ab login karein.';
+ await db.auth.signOut();document.getElementById('resetPanel').classList.add('hidden');document.getElementById('loginPanel').classList.remove('hidden');
+});
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==='PASSWORD_RECOVERY'){
+  document.getElementById('loginPanel').classList.add('hidden');document.getElementById('appPanel').classList.add('hidden');document.getElementById('resetPanel').classList.remove('hidden');
+ }
 });
 async function logout(){await db.auth.signOut();currentUser=null;currentRole=null;jobs=[];document.getElementById('appPanel').classList.add('hidden');document.getElementById('loginPanel').classList.remove('hidden');document.getElementById('logoutBtn').classList.add('hidden');document.getElementById('who').classList.add('hidden');document.getElementById('loginPassword').value=''}
 async function loadJobs(){const {data,error}=await db.from('repair_jobs').select('*').order('created_at',{ascending:false});if(error){alert('Could not load records: '+error.message);return}jobs=data||[];renderDashboard();renderRecords()}
@@ -133,6 +171,14 @@ document.getElementById('repairForm').addEventListener('submit',async e=>{e.prev
 });
 async function changeStatus(id,status){const {error}=await db.from('repair_jobs').update({repair_status:status}).eq('id',id);if(error){alert('Status update failed: '+error.message);await loadJobs();return}await loadJobs()}
 async function deleteJob(id){if(currentRole!=='owner')return;if(!confirm('Delete this repair record?'))return;const {error}=await db.from('repair_jobs').delete().eq('id',id);if(error){alert('Delete failed: '+error.message);return}await loadJobs()}
+(async function boot(){
+ const {data:{session},error}=await db.auth.getSession();
+ if(error){console.error(error);return}
+ if(session){
+  if(window.location.hash.includes('type=recovery'))return;
+  await showLoggedIn(session.user);
+ }
+})();
 </script>
 </body>
 </html>
