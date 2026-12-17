@@ -212,7 +212,7 @@ async function photoLink(path,bucket){
 }
 function esc(v){return String(v??'').replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]))}
 function due(j){return Math.max(0,Number(j.total_bill??j.final_cost??0)-Number(j.advance_payment??0))}
-function showPage(p){['dashboard','add','records'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==p));if(p==='records')renderRecords()}
+function showPage(p){['dashboard','add','records'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==p));if(p==='records'){closeHistory();renderRecords()}}
 function loginEmail(value){const v=value.trim().toLowerCase();return v.includes('@')?v:v+'@razamobile.local'}
 function togglePassword(){const p=document.getElementById('loginPassword'),b=document.getElementById('eyeBtn');p.type=p.type==='password'?'text':'password';b.textContent=p.type==='password'?'Show':'Hide'}
 async function showLoggedIn(user){
@@ -270,9 +270,21 @@ async function renderRecords(){
   const mobilePhoto=await photoLink(j.mobile_photo_path,'mobile-photos');
   const partsDrawing=await photoLink(j.parts_drawing_path,'parts-drawings');
   const patternDrawing=await photoLink(j.pattern_drawing_path,'parts-drawings');
-  return `<tr><td>${esc(j.customer_name)}</td><td>${esc(j.customer_mobile)}</td><td>${esc(j.mobile_model||j.device_name)}</td><td>${esc(j.problem)}</td><td><select onchange="changeStatus('${j.id}',this.value)"><option ${j.repair_status==='Pending'?'selected':''}>Pending</option><option ${j.repair_status==='In Progress'?'selected':''}>In Progress</option><option ${j.repair_status==='Completed'?'selected':''}>Completed</option></select></td><td>${money(j.total_bill??j.final_cost)}</td><td>${money(j.advance_payment)}</td><td>${money(due(j))}</td><td>${esc(j.staff_name)}</td><td>${mobilePhoto}</td><td>${partsDrawing}</td><td>${patternDrawing}</td><td>${currentRole==='owner'?`<button class="danger" onclick="deleteJob('${j.id}')">Delete</button>`:'-'}</td></tr>`;
+  return `<tr><td>${esc(j.customer_name)}</td><td>${esc(j.customer_mobile)}</td><td>${esc(j.mobile_model||j.device_name)}</td><td>${esc(j.problem)}</td><td><select onchange="changeStatus('${j.id}',this.value)"><option ${j.repair_status==='Pending'?'selected':''}>Pending</option><option ${j.repair_status==='In Progress'?'selected':''}>In Progress</option><option ${j.repair_status==='Completed'?'selected':''}>Completed</option></select></td><td>${money(j.total_bill??j.final_cost)}</td><td>${money(j.advance_payment)}</td><td>${money(due(j))}</td><td>${esc(j.staff_name)}</td><td>${mobilePhoto}</td><td>${partsDrawing}</td><td>${patternDrawing}</td><td><button type="button" class="secondary" onclick="viewCustomerHistory('${esc(j.customer_mobile).replace(/'/g, '&#39;')}')">History</button> ${currentRole==='owner'?`<button class="danger" onclick="deleteJob('${j.id}')">Delete</button>`:'-'}</td></tr>`;
  }));
  document.getElementById('recordsBody').innerHTML=rows.join('')||'<tr><td colspan="13">No records found</td></tr>';
+}
+function closeHistory(){const panel=document.getElementById('historyPanel');if(panel)panel.classList.add('hidden')}
+function viewCustomerHistory(phone){
+ const matches=jobs.filter(j=>String(j.customer_mobile||'').replace(/\D/g,'')===String(phone||'').replace(/\D/g,''));
+ const panel=document.getElementById('historyPanel'),heading=document.getElementById('historyHeading'),content=document.getElementById('historyContent');
+ if(!matches.length){alert('No repair history found for this mobile number.');return}
+ heading.textContent='Repair History — '+(matches[0].customer_name||'Customer')+' ('+phone+')';
+ content.innerHTML='<p><strong>Total visits:</strong> '+matches.length+'</p>'+matches.map((j,i)=>{
+  const date=j.created_at?new Date(j.created_at).toLocaleString():'Date not available';
+  return `<div style="border:1px solid #ddd;border-radius:10px;padding:12px;margin:10px 0"><strong>Repair #${matches.length-i}</strong> — ${esc(date)}<br><strong>Model:</strong> ${esc(j.mobile_model||j.device_name||'-')}<br><strong>Problem:</strong> ${esc(j.problem||'-')}<br><strong>Status:</strong> ${esc(j.repair_status||'-')}<br><strong>Bill:</strong> ${money(j.total_bill??j.final_cost)} | <strong>Paid:</strong> ${money(j.advance_payment)} | <strong>Due:</strong> ${money(due(j))}<br><strong>Staff:</strong> ${esc(j.staff_name||'-')}</div>`;
+ }).join('');
+ panel.classList.remove('hidden');panel.scrollIntoView({behavior:'smooth',block:'start'});
 }
 document.getElementById('repairForm').addEventListener('submit',async e=>{
  e.preventDefault();
