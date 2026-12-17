@@ -285,9 +285,54 @@ async function renderRecords(){
   const mobilePhoto=await photoLink(j.mobile_photo_path,'mobile-photos');
   const partsDrawing=await photoLink(j.parts_drawing_path,'parts-drawings');
   const patternDrawing=await photoLink(j.pattern_drawing_path,'parts-drawings');
-  return `<tr><td>${esc(j.customer_name)}</td><td>${esc(j.customer_mobile)}</td><td>${esc(j.mobile_model||j.device_name)}</td><td>${esc(j.problem)}</td><td><select onchange="changeStatus('${j.id}',this.value)"><option ${j.repair_status==='Pending'?'selected':''}>Pending</option><option ${j.repair_status==='In Progress'?'selected':''}>In Progress</option><option ${j.repair_status==='Completed'?'selected':''}>Completed</option></select></td><td>${money(j.total_bill??j.final_cost)}</td><td>${money(j.advance_payment)}</td><td>${money(due(j))}</td><td>${esc(j.staff_name)}</td><td>${mobilePhoto}</td><td>${partsDrawing}</td><td>${patternDrawing}</td><td><button type="button" class="secondary" onclick="viewCustomerHistory('${esc(j.customer_mobile).replace(/'/g, '&#39;')}')">History</button> ${currentRole==='owner'?`<button class="danger" onclick="deleteJob('${j.id}')">Delete</button>`:'-'}</td></tr>`;
+  return `<tr><td>${esc(j.customer_name)}</td><td>${esc(j.customer_mobile)}</td><td>${esc(j.mobile_model||j.device_name)}</td><td>${esc(j.problem)}</td><td><select onchange="changeStatus('${j.id}',this.value)"><option ${j.repair_status==='Pending'?'selected':''}>Pending</option><option ${j.repair_status==='In Progress'?'selected':''}>In Progress</option><option ${j.repair_status==='Completed'?'selected':''}>Completed</option></select></td><td>${money(j.total_bill??j.final_cost)}</td><td>${money(j.advance_payment)}</td><td>${money(due(j))}</td><td>${esc(j.staff_name)}</td><td>${mobilePhoto}</td><td>${partsDrawing}</td><td>${patternDrawing}</td><td><button type="button" style="background:#16834a" onclick="shareWhatsApp('${j.id}')">WhatsApp</button><br><button type="button" class="secondary" onclick="viewCustomerHistory('${esc(j.customer_mobile).replace(/'/g, '&#39;')}')">History</button> ${currentRole==='owner'?`<button class="danger" onclick="deleteJob('${j.id}')">Delete</button>`:'-'}</td></tr>`;
  }));
  document.getElementById('recordsBody').innerHTML=rows.join('')||'<tr><td colspan="13">No records found</td></tr>';
+}
+function shareWhatsApp(id){
+ const j=jobs.find(x=>String(x.id)===String(id));
+ if(!j){alert('Repair record not found.');return}
+ let phone=String(j.customer_mobile||'').replace(/\D/g,'');
+ if(phone.length===10)phone='91'+phone;
+ if(phone.length<11||phone.length>13){alert('Customer mobile number is missing or invalid.');return}
+ const total=Number(j.total_bill??j.final_cost??0),paid=Number(j.advance_payment??0),balance=Math.max(0,total-paid);
+ const date=j.created_at?new Date(j.created_at).toLocaleDateString('en-IN'):'—';
+ const message=[
+  '*RAZAMOBILE — REPAIR RECEIPT*',
+  'Repairing Service Center | Islampur, Churipatti Road',
+  'Phone: 7478150393',
+  '------------------------------',
+  'Receipt / Job ID: '+(j.id||'—'),
+  'Date: '+date,
+  'Customer: '+(j.customer_name||'—'),
+  'Mobile: '+(j.customer_mobile||'—'),
+  'Model: '+(j.mobile_model||j.device_name||'—'),
+  'Problem: '+(j.problem||'—'),
+  'Repair Status: '+(j.repair_status||'—'),
+  'Technician: '+(j.staff_name||'—'),
+  '------------------------------',
+  'Total Bill: ₹'+total.toLocaleString('en-IN'),
+  'Advance Paid: ₹'+paid.toLocaleString('en-IN'),
+  'Balance Due: ₹'+balance.toLocaleString('en-IN'),
+  '------------------------------',
+  'Thank you for choosing RazaMobile!'
+ ].join('\n');
+ window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(message),'_blank','noopener');
+}
+
+function printReceipt(id,format){
+ const j=jobs.find(x=>String(x.id)===String(id));if(!j){alert('Repair record not found.');return}
+ const total=Number(j.total_bill??j.final_cost??0),paid=Number(j.advance_payment??0),balance=Math.max(0,total-paid);
+ const date=j.created_at?new Date(j.created_at).toLocaleString('en-IN'):'—';
+ const escR=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const thermal=format==='thermal';
+ const w=window.open('','_blank');if(!w){alert('Please allow pop-ups to print the receipt.');return}
+ w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>RazaMobile Receipt</title><style>
+ *{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#111;margin:0;padding:${thermal?'4mm':'12mm'};font-size:${thermal?'11px':'14px'};width:${thermal?'80mm':'auto'};max-width:100%}
+ .receipt{width:100%;margin:auto}.center{text-align:center}.brand{font-size:${thermal?'18px':'26px'};font-weight:900;letter-spacing:.3px}.muted{color:#444}.line{border-top:1px dashed #555;margin:9px 0}.row{display:flex;justify-content:space-between;gap:8px;padding:4px 0}.row span:first-child{color:#333}.row b{text-align:right;overflow-wrap:anywhere}.total{font-size:${thermal?'14px':'18px'};font-weight:900;border-top:1px solid #222;margin-top:7px;padding-top:8px}.small{font-size:10px}.thanks{font-weight:bold;margin-top:16px}.actions{text-align:center;margin:12px 0}.actions button{padding:9px 16px}@page{size:${thermal?'80mm auto':'A4'};margin:${thermal?'3mm':'12mm'}}@media print{.actions{display:none}body{padding:0;width:auto}}
+ </style></head><body><main class="receipt"><div class="center"><div class="brand">RazaMobile</div><b>Repairing Service Center</b><div>Islampur, Churipatti Road, Islampur</div><div>Phone: 7478150393</div></div><div class="line"></div><div class="center"><b>REPAIR RECEIPT</b><div class="small">Customer Copy</div></div><div class="line"></div>
+ <div class="row"><span>Receipt / Job ID</span><b>${escR(j.id)}</b></div><div class="row"><span>Date</span><b>${escR(date)}</b></div><div class="row"><span>Customer</span><b>${escR(j.customer_name)}</b></div><div class="row"><span>Mobile</span><b>${escR(j.customer_mobile)}</b></div><div class="line"></div><b>DEVICE DETAILS</b><div class="row"><span>Model</span><b>${escR(j.mobile_model||j.device_name)}</b></div><div class="row"><span>Problem</span><b>${escR(j.problem)}</b></div><div class="row"><span>Status</span><b>${escR(j.repair_status)}</b></div><div class="row"><span>Technician</span><b>${escR(j.staff_name)}</b></div><div class="line"></div><b>PAYMENT SUMMARY</b><div class="row"><span>Total Bill</span><b>₹${total.toLocaleString('en-IN')}</b></div><div class="row"><span>Advance Paid</span><b>₹${paid.toLocaleString('en-IN')}</b></div><div class="row total"><span>Balance Due</span><b>₹${balance.toLocaleString('en-IN')}</b></div><div class="line"></div><div class="center small">Please keep this receipt to collect your device.<br>Final repair cost may change after diagnosis and approval.</div><div class="center thanks">Thank you for choosing RazaMobile!</div><div class="line"></div><div class="row"><span>Customer Signature</span><span>____________</span></div><div class="center small">Generated by RazaMobile CRM</div></main><div class="actions"><button onclick="window.print()">Print Receipt</button></div></body></html>`);
+ w.document.close();
 }
 function closeHistory(){const panel=document.getElementById('historyPanel');if(panel)panel.classList.add('hidden')}
 function viewCustomerHistory(phone){
