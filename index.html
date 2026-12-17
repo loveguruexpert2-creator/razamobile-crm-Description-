@@ -65,6 +65,8 @@ th,td{text-align:left;padding:10px;border-bottom:1px solid #e2e8f0;font-size:14p
  <section id="dashboard">
   <div class="grid">
    <div class="stat"><span id="sCustomers">Total Repairs</span><strong id="total">0</strong></div>
+   <div class="stat"><span id="sToday">Today's New Repairs</span><strong id="todayRepairs">0</strong></div>
+   <div class="stat"><span id="sReceived">Total Payment Received</span><strong id="received">₹0</strong></div>
    <div class="stat"><span id="sPending">Pending Repairs</span><strong id="pending">0</strong></div>
    <div class="stat"><span id="sProgress">In Progress</span><strong id="progress">0</strong></div>
    <div class="stat"><span id="sDone">Completed Repairs</span><strong id="completed">0</strong></div>
@@ -82,7 +84,7 @@ th,td{text-align:left;padding:10px;border-bottom:1px solid #e2e8f0;font-size:14p
     <div class="field"><label id="lModel">Mobile Model *</label><input id="model" required></div>
     <div class="field"><label id="lProblem">Repair Problem *</label><input id="problem" required></div>
     <div class="field"><label id="lStatus">Repairing Status</label><select id="status"><option>Pending</option><option>In Progress</option><option>Completed</option></select></div>
-    <div class="field"><label id="lStaff">Staff Name</label><select id="staff"><option>Owner</option><option>Ahmad Ali</option><option>Shaan</option></select></div>
+    <div class="field"><label id="lStaff">Staff Name</label><select id="staff"><option>Owner</option><option>Ahmad Ali</option><option>Shaan</option><option>Arup Sarkar</option></select></div>
     <div class="field"><label id="lBill">Total Bill (₹)</label><input id="bill" type="number" min="0" value="0" required></div>
     <div class="field"><label id="lAdvance">Advance Payment (₹)</label><input id="advance" type="number" min="0" value="0" required></div>
     <div class="field"><label>Mobile Photo</label><input id="mobilePhoto" type="file" accept="image/jpeg,image/png,image/webp"><span class="photo-help">JPG, PNG or WEBP — maximum 5 MB</span><img id="mobilePhotoPreview" class="photo-preview" alt="Mobile photo preview"></div>
@@ -124,8 +126,8 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
 });
 let currentUser = null, currentRole = null, currentName = '', jobs = [], hindi = false;
 const words = {
- en:{loginTitle:'Staff / Owner Login',loginHint:'Owner: enter email. Staff: enter username.',loginLabel:'Email or Username',passwordLabel:'Password',loginBtn:'Login',navDash:'Dashboard',navAdd:'+ New Repair',navRecords:'Customer Records',sCustomers:'Total Repairs',sPending:'Pending Repairs',sProgress:'In Progress',sDone:'Completed Repairs',sDue:'Remaining Payment',recentTitle:'Recent Repairs',formTitle:'New Repair Entry',lName:'Customer Name *',lMobile:'Customer Mobile *',lModel:'Mobile Model *',lProblem:'Repair Problem *',lStatus:'Repairing Status',lStaff:'Staff Name',lBill:'Total Bill (₹)',lAdvance:'Advance Payment (₹)',lNotes:'Additional Notes',saveBtn:'Save Customer Record',recordsTitle:'All Customer Records',search:'Search customer / mobile / model...',logout:'Logout'},
- hi:{loginTitle:'स्टाफ / ओनर लॉगिन',loginHint:'ओनर: ईमेल डालें। स्टाफ: यूजरनेम डालें।',loginLabel:'ईमेल या यूजरनेम',passwordLabel:'पासवर्ड',loginBtn:'लॉगिन करें',navDash:'डैशबोर्ड',navAdd:'+ नई रिपेयर',navRecords:'ग्राहक रिकॉर्ड',sCustomers:'कुल रिपेयर',sPending:'बाकी रिपेयर',sProgress:'काम जारी',sDone:'पूरी रिपेयर',sDue:'बाकी पेमेंट',recentTitle:'हाल की रिपेयर',formTitle:'नई रिपेयर एंट्री',lName:'ग्राहक का नाम *',lMobile:'ग्राहक मोबाइल नंबर *',lModel:'मोबाइल मॉडल *',lProblem:'मोबाइल की समस्या *',lStatus:'रिपेयरिंग स्टेटस',lStaff:'स्टाफ का नाम',lBill:'कुल बिल (₹)',lAdvance:'एडवांस पेमेंट (₹)',lNotes:'अन्य जानकारी',saveBtn:'ग्राहक रिकॉर्ड सेव करें',recordsTitle:'सभी ग्राहक रिकॉर्ड',search:'ग्राहक / मोबाइल / मॉडल खोजें...',logout:'लॉगआउट'}
+ en:{loginTitle:'Staff / Owner Login',loginHint:'Owner: enter email. Staff: enter username.',loginLabel:'Email or Username',passwordLabel:'Password',loginBtn:'Login',navDash:'Dashboard',navAdd:'+ New Repair',navRecords:'Customer Records',sCustomers:'Total Repairs',sToday:"Today's New Repairs",sReceived:'Total Payment Received',sPending:'Pending Repairs',sProgress:'In Progress',sDone:'Completed Repairs',sDue:'Remaining Payment',recentTitle:'Recent Repairs',formTitle:'New Repair Entry',lName:'Customer Name *',lMobile:'Customer Mobile *',lModel:'Mobile Model *',lProblem:'Repair Problem *',lStatus:'Repairing Status',lStaff:'Staff Name',lBill:'Total Bill (₹)',lAdvance:'Advance Payment (₹)',lNotes:'Additional Notes',saveBtn:'Save Customer Record',recordsTitle:'All Customer Records',search:'Search customer / mobile / model...',logout:'Logout'},
+ hi:{loginTitle:'स्टाफ / ओनर लॉगिन',loginHint:'ओनर: ईमेल डालें। स्टाफ: यूजरनेम डालें।',loginLabel:'ईमेल या यूजरनेम',passwordLabel:'पासवर्ड',loginBtn:'लॉगिन करें',navDash:'डैशबोर्ड',navAdd:'+ नई रिपेयर',navRecords:'ग्राहक रिकॉर्ड',sCustomers:'कुल रिपेयर',sToday:'आज की नई रिपेयर',sReceived:'कुल प्राप्त पेमेंट',sPending:'बाकी रिपेयर',sProgress:'काम जारी',sDone:'पूरी रिपेयर',sDue:'बाकी पेमेंट',recentTitle:'हाल की रिपेयर',formTitle:'नई रिपेयर एंट्री',lName:'ग्राहक का नाम *',lMobile:'ग्राहक मोबाइल नंबर *',lModel:'मोबाइल मॉडल *',lProblem:'मोबाइल की समस्या *',lStatus:'रिपेयरिंग स्टेटस',lStaff:'स्टाफ का नाम',lBill:'कुल बिल (₹)',lAdvance:'एडवांस पेमेंट (₹)',lNotes:'अन्य जानकारी',saveBtn:'ग्राहक रिकॉर्ड सेव करें',recordsTitle:'सभी ग्राहक रिकॉर्ड',search:'ग्राहक / मोबाइल / मॉडल खोजें...',logout:'लॉगआउट'}
 };
 function setText(id,key){const el=document.getElementById(id);if(el)el.textContent=words[hindi?'hi':'en'][key]}
 function toggleLanguage(){hindi=!hindi;Object.keys(words.en).forEach(k=>{const id=k==='logout'?'logoutBtn':k;setText(id,k)});document.getElementById('langBtn').textContent=hindi?'English':'हिंदी';document.getElementById('search').placeholder=words[hindi?'hi':'en'].search}
@@ -262,7 +264,20 @@ db.auth.onAuthStateChange((event,session)=>{
 });
 async function logout(){await db.auth.signOut();currentUser=null;currentRole=null;jobs=[];document.getElementById('appPanel').classList.add('hidden');document.getElementById('loginPanel').classList.remove('hidden');document.getElementById('logoutBtn').classList.add('hidden');document.getElementById('who').classList.add('hidden');document.getElementById('loginPassword').value=''}
 async function loadJobs(){const {data,error}=await db.from('repair_jobs').select('*').order('created_at',{ascending:false});if(error){alert('Could not load records: '+error.message);return}jobs=data||[];renderDashboard();renderRecords()}
-function renderDashboard(){document.getElementById('total').textContent=jobs.length;document.getElementById('pending').textContent=jobs.filter(j=>j.repair_status==='Pending').length;document.getElementById('progress').textContent=jobs.filter(j=>j.repair_status==='In Progress').length;document.getElementById('completed').textContent=jobs.filter(j=>j.repair_status==='Completed').length;document.getElementById('due').textContent=money(jobs.reduce((a,j)=>a+due(j),0));document.getElementById('recent').innerHTML=jobs.slice(0,5).map(j=>`<tr><td>${esc(j.customer_name)}</td><td>${esc(j.mobile_model||j.device_name)}</td><td>${esc(j.repair_status)}</td><td>${money(due(j))}</td></tr>`).join('')||'<tr><td colspan="4">No records yet</td></tr>'}
+function renderDashboard(){
+ const localToday=new Date();
+ const todayKey=[localToday.getFullYear(),String(localToday.getMonth()+1).padStart(2,'0'),String(localToday.getDate()).padStart(2,'0')].join('-');
+ const todayCount=jobs.filter(j=>{if(!j.created_at)return false;const d=new Date(j.created_at);const key=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');return key===todayKey}).length;
+ const received=jobs.reduce((sum,j)=>sum+Number(j.advance_payment||0),0);
+ document.getElementById('total').textContent=jobs.length;
+ document.getElementById('todayRepairs').textContent=todayCount;
+ document.getElementById('received').textContent=money(received);
+ document.getElementById('pending').textContent=jobs.filter(j=>j.repair_status==='Pending').length;
+ document.getElementById('progress').textContent=jobs.filter(j=>j.repair_status==='In Progress').length;
+ document.getElementById('completed').textContent=jobs.filter(j=>j.repair_status==='Completed').length;
+ document.getElementById('due').textContent=money(jobs.reduce((a,j)=>a+due(j),0));
+ document.getElementById('recent').innerHTML=jobs.slice(0,5).map(j=>`<tr><td>${esc(j.customer_name)}</td><td>${esc(j.mobile_model||j.device_name)}</td><td>${esc(j.repair_status)}</td><td>${money(due(j))}</td></tr>`).join('')||'<tr><td colspan="4">No records yet</td></tr>';
+}
 async function renderRecords(){
  const q=(document.getElementById('search')?.value||'').toLowerCase();
  const filtered=jobs.filter(j=>[j.customer_name,j.customer_mobile,j.mobile_model,j.problem].join(' ').toLowerCase().includes(q));
