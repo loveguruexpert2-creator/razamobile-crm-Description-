@@ -1,0 +1,13 @@
+{
+  "background_color": "rgb(255, 255, 255)",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "RazaMobile CRM",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "RazaMobile",
+  "start_url": "/",
+  "theme_color": "#0756a8",
+  "id": "Mobile Repairing Service Center and Customer Management CRM",
+  "description": "Mobile Repairing Service Center and Customer Management CRM"
+}
