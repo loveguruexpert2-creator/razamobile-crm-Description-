@@ -24,6 +24,11 @@ th,td{text-align:left;padding:10px;border-bottom:1px solid #e2e8f0;font-size:14p
 #loginPanel{max-width:430px;margin:55px auto}.top-actions{display:flex;gap:8px;align-items:center}
 .password-wrap{display:flex;gap:7px}.password-wrap input{flex:1;min-width:0}.password-wrap button{white-space:nowrap}
 .photo-preview{max-width:150px;max-height:120px;display:none;margin-top:7px;border-radius:8px;border:1px solid #cbd5e1}.photo-help{font-size:12px;color:#64748b}
+.drawing-pad{border:1px solid #cbd5e1;border-radius:10px;padding:12px;background:#f8fafc}
+.drawing-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.drawing-toolbar select{width:auto;min-width:90px}
+#patternCanvas{display:block;width:min(100%,420px);height:auto;aspect-ratio:1/1;background:#fff;border:1px solid #cbd5e1;border-radius:8px;touch-action:none;margin:8px auto}
+.pattern-status{font-size:13px;color:#64748b;min-height:18px}
 .linkbtn{background:transparent;color:#1455a0;padding:7px 0;text-align:left}
 @media(max-width:600px){form{grid-template-columns:1fr}.full{grid-column:auto}header h1{font-size:21px}}
 </style>
@@ -82,6 +87,19 @@ th,td{text-align:left;padding:10px;border-bottom:1px solid #e2e8f0;font-size:14p
     <div class="field"><label id="lAdvance">Advance Payment (₹)</label><input id="advance" type="number" min="0" value="0" required></div>
     <div class="field"><label>Mobile Photo</label><input id="mobilePhoto" type="file" accept="image/jpeg,image/png,image/webp"><span class="photo-help">JPG, PNG or WEBP — maximum 5 MB</span><img id="mobilePhotoPreview" class="photo-preview" alt="Mobile photo preview"></div>
     <div class="field"><label>Parts Drawing / Image</label><input id="partsDrawing" type="file" accept="image/jpeg,image/png,image/webp"><span class="photo-help">JPG, PNG or WEBP — maximum 5 MB</span><img id="partsDrawingPreview" class="photo-preview" alt="Parts drawing preview"></div>
+    <div class="field full"><label>Pattern / Dotted Drawing (Optional)</label>
+     <div class="drawing-pad">
+      <div class="drawing-toolbar">
+       <label for="patternSize">Grid size</label>
+       <select id="patternSize"><option value="3">3 × 3</option><option value="4">4 × 4</option><option value="5">5 × 5</option></select>
+       <button type="button" class="secondary" id="undoPattern">Undo</button>
+       <button type="button" class="secondary" id="clearPattern">Clear</button>
+      </div>
+      <canvas id="patternCanvas" width="500" height="500" aria-label="Draw a dotted pattern"></canvas>
+      <div class="pattern-status" id="patternStatus">Choose 3×3, 4×4 or 5×5, then connect the dots with your finger or mouse.</div>
+      <span class="photo-help">Pattern drawing is saved as an image in this customer's repair record.</span>
+     </div>
+    </div>
     <div class="field full"><label id="lNotes">Additional Notes</label><textarea id="notes"></textarea></div>
     <div class="field full"><button type="submit" id="saveBtn">Save Customer Record</button><div id="formMessage"></div></div>
    </form>
@@ -91,7 +109,7 @@ th,td{text-align:left;padding:10px;border-bottom:1px solid #e2e8f0;font-size:14p
   <div class="panel"><h2 id="recordsTitle">All Customer Records</h2>
    <input id="search" placeholder="Search customer / mobile / model..." oninput="renderRecords()">
    <div class="table-wrap" style="margin-top:14px"><table>
-    <thead><tr><th>Customer</th><th>Mobile</th><th>Model</th><th>Problem</th><th>Status</th><th>Bill</th><th>Paid</th><th>Due</th><th>Staff</th><th>Mobile Photo</th><th>Parts Drawing</th><th>Action</th></tr></thead>
+    <thead><tr><th>Customer</th><th>Mobile</th><th>Model</th><th>Problem</th><th>Status</th><th>Bill</th><th>Paid</th><th>Due</th><th>Staff</th><th>Mobile Photo</th><th>Parts Drawing</th><th>Pattern Drawing</th><th>Action</th></tr></thead>
     <tbody id="recordsBody"></tbody>
    </table></div>
   </div>
@@ -124,7 +142,39 @@ function previewImage(inputId,previewId){
  });
 }
 previewImage('mobilePhoto','mobilePhotoPreview');
+
 previewImage('partsDrawing','partsDrawingPreview');
+
+const patternCanvas=document.getElementById('patternCanvas');
+const patternCtx=patternCanvas.getContext('2d');
+let patternPoints=[],patternActive=false,patternPointer=null;
+function patternGridSize(){return Number(document.getElementById('patternSize').value)}
+function patternCoord(index,size){const margin=65,span=patternCanvas.width-margin*2,row=Math.floor(index/size),col=index%size;return{x:margin+(col*span/(size-1)),y:margin+(row*span/(size-1))}}
+function drawPattern(){
+ const size=patternGridSize(),ctx=patternCtx;
+ ctx.clearRect(0,0,500,500);ctx.fillStyle='#fff';ctx.fillRect(0,0,500,500);
+ if(patternPoints.length>1){ctx.beginPath();patternPoints.forEach((idx,i)=>{const p=patternCoord(idx,size);if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y)});ctx.strokeStyle='#1769aa';ctx.lineWidth=9;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke()}
+ for(let i=0;i<size*size;i++){const p=patternCoord(i,size);ctx.beginPath();ctx.arc(p.x,p.y,13,0,Math.PI*2);ctx.fillStyle=patternPoints.includes(i)?'#1769aa':'#94a3b8';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke()}
+}
+function pointerPosition(e){const r=patternCanvas.getBoundingClientRect();return{x:(e.clientX-r.left)*500/r.width,y:(e.clientY-r.top)*500/r.height}}
+function nearestPatternPoint(pos){const size=patternGridSize();let best=-1,dist=Infinity;for(let i=0;i<size*size;i++){const p=patternCoord(i,size),d=Math.hypot(p.x-pos.x,p.y-pos.y);if(d<dist){dist=d;best=i}}return dist<38?best:-1}
+function addPatternPoint(index){if(index>=0&&!patternPoints.includes(index)){patternPoints.push(index);drawPattern();document.getElementById('patternStatus').textContent='Dots connected: '+patternPoints.length}}
+patternCanvas.addEventListener('pointerdown',e=>{patternActive=true;patternPointer=e.pointerId;patternCanvas.setPointerCapture(e.pointerId);addPatternPoint(nearestPatternPoint(pointerPosition(e)))});
+patternCanvas.addEventListener('pointermove',e=>{if(patternActive&&e.pointerId===patternPointer)addPatternPoint(nearestPatternPoint(pointerPosition(e)))});
+function stopPattern(e){if(patternPointer===e.pointerId){patternActive=false;patternPointer=null}}
+patternCanvas.addEventListener('pointerup',stopPattern);patternCanvas.addEventListener('pointercancel',stopPattern);
+document.getElementById('patternSize').addEventListener('change',()=>{patternPoints=[];drawPattern();document.getElementById('patternStatus').textContent='Grid changed. Draw a new pattern.'});
+document.getElementById('undoPattern').addEventListener('click',()=>{patternPoints.pop();drawPattern();document.getElementById('patternStatus').textContent='Dots connected: '+patternPoints.length});
+document.getElementById('clearPattern').addEventListener('click',()=>{patternPoints=[];drawPattern();document.getElementById('patternStatus').textContent='Drawing cleared.'});
+drawPattern();
+async function patternDrawingFile(){
+ if(!patternPoints.length)return null;
+ return await new Promise((resolve,reject)=>patternCanvas.toBlob(blob=>{
+  if(!blob){reject(new Error('Could not create pattern image.'));return}
+  resolve(new File([blob],'pattern-drawing.png',{type:'image/png'}));
+ },'image/png'));
+}
+
 async function uploadRepairImage(file,bucket){
  if(!file)return null;
  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024)
@@ -200,9 +250,10 @@ async function renderRecords(){
  const rows=await Promise.all(filtered.map(async j=>{
   const mobilePhoto=await photoLink(j.mobile_photo_path,'mobile-photos');
   const partsDrawing=await photoLink(j.parts_drawing_path,'parts-drawings');
-  return `<tr><td>${esc(j.customer_name)}</td><td>${esc(j.customer_mobile)}</td><td>${esc(j.mobile_model||j.device_name)}</td><td>${esc(j.problem)}</td><td><select onchange="changeStatus('${j.id}',this.value)"><option ${j.repair_status==='Pending'?'selected':''}>Pending</option><option ${j.repair_status==='In Progress'?'selected':''}>In Progress</option><option ${j.repair_status==='Completed'?'selected':''}>Completed</option></select></td><td>${money(j.total_bill??j.final_cost)}</td><td>${money(j.advance_payment)}</td><td>${money(due(j))}</td><td>${esc(j.staff_name)}</td><td>${mobilePhoto}</td><td>${partsDrawing}</td><td>${currentRole==='owner'?`<button class="danger" onclick="deleteJob('${j.id}')">Delete</button>`:'-'}</td></tr>`;
+  const patternDrawing=await photoLink(j.pattern_drawing_path,'parts-drawings');
+  return `<tr><td>${esc(j.customer_name)}</td><td>${esc(j.customer_mobile)}</td><td>${esc(j.mobile_model||j.device_name)}</td><td>${esc(j.problem)}</td><td><select onchange="changeStatus('${j.id}',this.value)"><option ${j.repair_status==='Pending'?'selected':''}>Pending</option><option ${j.repair_status==='In Progress'?'selected':''}>In Progress</option><option ${j.repair_status==='Completed'?'selected':''}>Completed</option></select></td><td>${money(j.total_bill??j.final_cost)}</td><td>${money(j.advance_payment)}</td><td>${money(due(j))}</td><td>${esc(j.staff_name)}</td><td>${mobilePhoto}</td><td>${partsDrawing}</td><td>${patternDrawing}</td><td>${currentRole==='owner'?`<button class="danger" onclick="deleteJob('${j.id}')">Delete</button>`:'-'}</td></tr>`;
  }));
- document.getElementById('recordsBody').innerHTML=rows.join('')||'<tr><td colspan="12">No records found</td></tr>';
+ document.getElementById('recordsBody').innerHTML=rows.join('')||'<tr><td colspan="13">No records found</td></tr>';
 }
 document.getElementById('repairForm').addEventListener('submit',async e=>{
  e.preventDefault();
@@ -216,6 +267,8 @@ document.getElementById('repairForm').addEventListener('submit',async e=>{
   saveBtn.disabled=true;msg.className='';msg.textContent='Uploading photos and saving record...';
   const mobilePath=await uploadRepairImage(mobileFile,'mobile-photos');
   const partsPath=await uploadRepairImage(partsFile,'parts-drawings');
+  const patternFile=await patternDrawingFile();
+  const patternPath=await uploadRepairImage(patternFile,'parts-drawings');
   const row={
    customer_name:document.getElementById('name').value.trim(),
    customer_mobile:document.getElementById('mobile').value.trim(),
@@ -225,13 +278,14 @@ document.getElementById('repairForm').addEventListener('submit',async e=>{
    staff_name:document.getElementById('staff').value,
    total_bill:bill,final_cost:bill,estimated_cost:bill,
    advance_payment:advance,notes:document.getElementById('notes').value,
-   mobile_photo_path:mobilePath,parts_drawing_path:partsPath
+   mobile_photo_path:mobilePath,parts_drawing_path:partsPath,pattern_drawing_path:patternPath
   };
   const {error}=await db.from('repair_jobs').insert(row);
   if(error)throw error;
   msg.className='success';msg.textContent='Record and photos saved successfully!';
   e.target.reset();document.getElementById('bill').value=0;document.getElementById('advance').value=0;
   ['mobilePhotoPreview','partsDrawingPreview'].forEach(id=>{const el=document.getElementById(id);el.removeAttribute('src');el.style.display='none'});
+  patternPoints=[];drawPattern();document.getElementById('patternStatus').textContent='Drawing cleared.';
   await loadJobs();showPage('dashboard');
  }catch(error){
   msg.className='error';msg.textContent='Save/upload failed: '+(error.message||String(error));
