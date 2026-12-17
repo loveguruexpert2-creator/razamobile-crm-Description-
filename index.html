@@ -23,6 +23,7 @@ th,td{text-align:left;padding:10px;border-bottom:1px solid #e2e8f0;font-size:14p
 .hidden{display:none!important}.muted{color:#64748b}.error{color:#b42318}.success{color:#087443}
 #loginPanel{max-width:430px;margin:55px auto}.top-actions{display:flex;gap:8px;align-items:center}
 .password-wrap{display:flex;gap:7px}.password-wrap input{flex:1;min-width:0}.password-wrap button{white-space:nowrap}
+.photo-preview{max-width:150px;max-height:120px;display:none;margin-top:7px;border-radius:8px;border:1px solid #cbd5e1}.photo-help{font-size:12px;color:#64748b}
 .linkbtn{background:transparent;color:#1455a0;padding:7px 0;text-align:left}
 @media(max-width:600px){form{grid-template-columns:1fr}.full{grid-column:auto}header h1{font-size:21px}}
 </style>
@@ -79,6 +80,8 @@ th,td{text-align:left;padding:10px;border-bottom:1px solid #e2e8f0;font-size:14p
     <div class="field"><label id="lStaff">Staff Name</label><select id="staff"><option>Owner</option><option>Ahmad Ali</option><option>Shaan</option></select></div>
     <div class="field"><label id="lBill">Total Bill (₹)</label><input id="bill" type="number" min="0" value="0" required></div>
     <div class="field"><label id="lAdvance">Advance Payment (₹)</label><input id="advance" type="number" min="0" value="0" required></div>
+    <div class="field"><label>Mobile Photo</label><input id="mobilePhoto" type="file" accept="image/jpeg,image/png,image/webp"><span class="photo-help">JPG, PNG or WEBP — maximum 5 MB</span><img id="mobilePhotoPreview" class="photo-preview" alt="Mobile photo preview"></div>
+    <div class="field"><label>Parts Drawing / Image</label><input id="partsDrawing" type="file" accept="image/jpeg,image/png,image/webp"><span class="photo-help">JPG, PNG or WEBP — maximum 5 MB</span><img id="partsDrawingPreview" class="photo-preview" alt="Parts drawing preview"></div>
     <div class="field full"><label id="lNotes">Additional Notes</label><textarea id="notes"></textarea></div>
     <div class="field full"><button type="submit" id="saveBtn">Save Customer Record</button><div id="formMessage"></div></div>
    </form>
@@ -88,7 +91,7 @@ th,td{text-align:left;padding:10px;border-bottom:1px solid #e2e8f0;font-size:14p
   <div class="panel"><h2 id="recordsTitle">All Customer Records</h2>
    <input id="search" placeholder="Search customer / mobile / model..." oninput="renderRecords()">
    <div class="table-wrap" style="margin-top:14px"><table>
-    <thead><tr><th>Customer</th><th>Mobile</th><th>Model</th><th>Problem</th><th>Status</th><th>Bill</th><th>Paid</th><th>Due</th><th>Staff</th><th>Action</th></tr></thead>
+    <thead><tr><th>Customer</th><th>Mobile</th><th>Model</th><th>Problem</th><th>Status</th><th>Bill</th><th>Paid</th><th>Due</th><th>Staff</th><th>Mobile Photo</th><th>Parts Drawing</th><th>Action</th></tr></thead>
     <tbody id="recordsBody"></tbody>
    </table></div>
   </div>
@@ -109,6 +112,35 @@ const words = {
 function setText(id,key){const el=document.getElementById(id);if(el)el.textContent=words[hindi?'hi':'en'][key]}
 function toggleLanguage(){hindi=!hindi;Object.keys(words.en).forEach(k=>{const id=k==='logout'?'logoutBtn':k;setText(id,k)});document.getElementById('langBtn').textContent=hindi?'English':'हिंदी';document.getElementById('search').placeholder=words[hindi?'hi':'en'].search}
 function money(n){return '₹'+Number(n||0).toLocaleString('en-IN')}
+function previewImage(inputId,previewId){
+ const input=document.getElementById(inputId),preview=document.getElementById(previewId);
+ input.addEventListener('change',()=>{
+  const file=input.files?.[0];
+  if(!file){preview.removeAttribute('src');preview.style.display='none';return}
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){
+   alert('Please choose a JPG, PNG or WEBP image up to 5 MB.');input.value='';preview.removeAttribute('src');preview.style.display='none';return;
+  }
+  preview.src=URL.createObjectURL(file);preview.style.display='block';
+ });
+}
+previewImage('mobilePhoto','mobilePhotoPreview');
+previewImage('partsDrawing','partsDrawingPreview');
+async function uploadRepairImage(file,bucket){
+ if(!file)return null;
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024)
+  throw new Error('Image must be JPG, PNG or WEBP and maximum 5 MB.');
+ const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+ const path=currentUser.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'-'+safeName;
+ const {error}=await db.storage.from(bucket).upload(path,file,{contentType:file.type,upsert:false});
+ if(error)throw error;
+ return path;
+}
+async function photoLink(path,bucket){
+ if(!path)return '<span class="muted">—</span>';
+ const {data,error}=await db.storage.from(bucket).createSignedUrl(path,3600);
+ if(error||!data?.signedUrl)return '<span class="error">Unavailable</span>';
+ return `<a href="${esc(data.signedUrl)}" target="_blank" rel="noopener">View</a>`;
+}
 function esc(v){return String(v??'').replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]))}
 function due(j){return Math.max(0,Number(j.total_bill??j.final_cost??0)-Number(j.advance_payment??0))}
 function showPage(p){['dashboard','add','records'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==p));if(p==='records')renderRecords()}
@@ -162,12 +194,48 @@ db.auth.onAuthStateChange((event,session)=>{
 async function logout(){await db.auth.signOut();currentUser=null;currentRole=null;jobs=[];document.getElementById('appPanel').classList.add('hidden');document.getElementById('loginPanel').classList.remove('hidden');document.getElementById('logoutBtn').classList.add('hidden');document.getElementById('who').classList.add('hidden');document.getElementById('loginPassword').value=''}
 async function loadJobs(){const {data,error}=await db.from('repair_jobs').select('*').order('created_at',{ascending:false});if(error){alert('Could not load records: '+error.message);return}jobs=data||[];renderDashboard();renderRecords()}
 function renderDashboard(){document.getElementById('total').textContent=jobs.length;document.getElementById('pending').textContent=jobs.filter(j=>j.repair_status==='Pending').length;document.getElementById('progress').textContent=jobs.filter(j=>j.repair_status==='In Progress').length;document.getElementById('completed').textContent=jobs.filter(j=>j.repair_status==='Completed').length;document.getElementById('due').textContent=money(jobs.reduce((a,j)=>a+due(j),0));document.getElementById('recent').innerHTML=jobs.slice(0,5).map(j=>`<tr><td>${esc(j.customer_name)}</td><td>${esc(j.mobile_model||j.device_name)}</td><td>${esc(j.repair_status)}</td><td>${money(due(j))}</td></tr>`).join('')||'<tr><td colspan="4">No records yet</td></tr>'}
-function renderRecords(){const q=(document.getElementById('search')?.value||'').toLowerCase();const filtered=jobs.filter(j=>[j.customer_name,j.customer_mobile,j.mobile_model,j.problem].join(' ').toLowerCase().includes(q));document.getElementById('recordsBody').innerHTML=filtered.map(j=>`<tr><td>${esc(j.customer_name)}</td><td>${esc(j.customer_mobile)}</td><td>${esc(j.mobile_model||j.device_name)}</td><td>${esc(j.problem)}</td><td><select onchange="changeStatus('${j.id}',this.value)"><option ${j.repair_status==='Pending'?'selected':''}>Pending</option><option ${j.repair_status==='In Progress'?'selected':''}>In Progress</option><option ${j.repair_status==='Completed'?'selected':''}>Completed</option></select></td><td>${money(j.total_bill??j.final_cost)}</td><td>${money(j.advance_payment)}</td><td>${money(due(j))}</td><td>${esc(j.staff_name)}</td><td>${currentRole==='owner'?`<button class="danger" onclick="deleteJob('${j.id}')">Delete</button>`:'-'}</td></tr>`).join('')||'<tr><td colspan="10">No records found</td></tr>'}
-document.getElementById('repairForm').addEventListener('submit',async e=>{e.preventDefault();const bill=Number(document.getElementById('bill').value||0),advance=Number(document.getElementById('advance').value||0);const msg=document.getElementById('formMessage');if(advance>bill){msg.className='error';msg.textContent='Advance cannot be greater than bill.';return}
+async function renderRecords(){
+ const q=(document.getElementById('search')?.value||'').toLowerCase();
+ const filtered=jobs.filter(j=>[j.customer_name,j.customer_mobile,j.mobile_model,j.problem].join(' ').toLowerCase().includes(q));
+ const rows=await Promise.all(filtered.map(async j=>{
+  const mobilePhoto=await photoLink(j.mobile_photo_path,'mobile-photos');
+  const partsDrawing=await photoLink(j.parts_drawing_path,'parts-drawings');
+  return `<tr><td>${esc(j.customer_name)}</td><td>${esc(j.customer_mobile)}</td><td>${esc(j.mobile_model||j.device_name)}</td><td>${esc(j.problem)}</td><td><select onchange="changeStatus('${j.id}',this.value)"><option ${j.repair_status==='Pending'?'selected':''}>Pending</option><option ${j.repair_status==='In Progress'?'selected':''}>In Progress</option><option ${j.repair_status==='Completed'?'selected':''}>Completed</option></select></td><td>${money(j.total_bill??j.final_cost)}</td><td>${money(j.advance_payment)}</td><td>${money(due(j))}</td><td>${esc(j.staff_name)}</td><td>${mobilePhoto}</td><td>${partsDrawing}</td><td>${currentRole==='owner'?`<button class="danger" onclick="deleteJob('${j.id}')">Delete</button>`:'-'}</td></tr>`;
+ }));
+ document.getElementById('recordsBody').innerHTML=rows.join('')||'<tr><td colspan="12">No records found</td></tr>';
+}
+document.getElementById('repairForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const bill=Number(document.getElementById('bill').value||0),advance=Number(document.getElementById('advance').value||0);
+ const msg=document.getElementById('formMessage'),saveBtn=document.getElementById('saveBtn');
+ if(advance>bill){msg.className='error';msg.textContent='Advance cannot be greater than bill.';return}
  const model=document.getElementById('model').value.trim();
- const row={customer_name:document.getElementById('name').value.trim(),customer_mobile:document.getElementById('mobile').value.trim(),mobile_model:model,device_name:model,problem:document.getElementById('problem').value.trim(),repair_status:document.getElementById('status').value,staff_name:document.getElementById('staff').value,total_bill:bill,final_cost:bill,estimated_cost:bill,advance_payment:advance,notes:document.getElementById('notes').value};
- const {error}=await db.from('repair_jobs').insert(row);if(error){msg.className='error';msg.textContent='Save failed: '+error.message;return}
- msg.className='success';msg.textContent='Saved successfully!';e.target.reset();document.getElementById('bill').value=0;document.getElementById('advance').value=0;await loadJobs();showPage('dashboard');
+ const mobileFile=document.getElementById('mobilePhoto').files?.[0]||null;
+ const partsFile=document.getElementById('partsDrawing').files?.[0]||null;
+ try{
+  saveBtn.disabled=true;msg.className='';msg.textContent='Uploading photos and saving record...';
+  const mobilePath=await uploadRepairImage(mobileFile,'mobile-photos');
+  const partsPath=await uploadRepairImage(partsFile,'parts-drawings');
+  const row={
+   customer_name:document.getElementById('name').value.trim(),
+   customer_mobile:document.getElementById('mobile').value.trim(),
+   mobile_model:model,device_name:model,
+   problem:document.getElementById('problem').value.trim(),
+   repair_status:document.getElementById('status').value,
+   staff_name:document.getElementById('staff').value,
+   total_bill:bill,final_cost:bill,estimated_cost:bill,
+   advance_payment:advance,notes:document.getElementById('notes').value,
+   mobile_photo_path:mobilePath,parts_drawing_path:partsPath
+  };
+  const {error}=await db.from('repair_jobs').insert(row);
+  if(error)throw error;
+  msg.className='success';msg.textContent='Record and photos saved successfully!';
+  e.target.reset();document.getElementById('bill').value=0;document.getElementById('advance').value=0;
+  ['mobilePhotoPreview','partsDrawingPreview'].forEach(id=>{const el=document.getElementById(id);el.removeAttribute('src');el.style.display='none'});
+  await loadJobs();showPage('dashboard');
+ }catch(error){
+  msg.className='error';msg.textContent='Save/upload failed: '+(error.message||String(error));
+ }finally{saveBtn.disabled=false}
 });
 async function changeStatus(id,status){const {error}=await db.from('repair_jobs').update({repair_status:status}).eq('id',id);if(error){alert('Status update failed: '+error.message);await loadJobs();return}await loadJobs()}
 async function deleteJob(id){if(currentRole!=='owner')return;if(!confirm('Delete this repair record?'))return;const {error}=await db.from('repair_jobs').delete().eq('id',id);if(error){alert('Delete failed: '+error.message);return}await loadJobs()}
