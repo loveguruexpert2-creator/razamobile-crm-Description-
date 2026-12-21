@@ -16,7 +16,7 @@ button.secondary{background:#64748b}button.danger{background:#c0392b}
 main{max-width:1100px;margin:20px auto;padding:0 14px}.panel,.stat{background:white;padding:18px;border-radius:12px;box-shadow:0 2px 9px #0001;margin-bottom:16px}
 nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
-.stat strong{display:block;color:#1455a0;font-size:26px;margin-top:8px}
+.stat strong{display:block;color:#1455a0;font-size:26px;margin-top:8px}.stat.clickable{cursor:pointer;transition:transform .12s,box-shadow .12s}.stat.clickable:hover{transform:translateY(-2px);box-shadow:0 4px 14px #0002}.stat.clickable:focus{outline:3px solid #93c5fd}
 form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .field{display:flex;flex-direction:column;gap:6px}.full{grid-column:1/-1}
 input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:7px;font-size:15px}
@@ -69,9 +69,9 @@ th,td{text-align:left;padding:10px;border-bottom:1px solid #e2e8f0;font-size:14p
    <div class="stat"><span id="sCustomers">Total Repairs</span><strong id="total">0</strong></div>
    <div class="stat"><span id="sToday">Today's New Repairs</span><strong id="todayRepairs">0</strong></div>
    <div class="stat"><span id="sReceived">Total Payment Received</span><strong id="received">₹0</strong></div>
-   <div class="stat"><span id="sPending">Pending Repairs</span><strong id="pending">0</strong></div>
-   <div class="stat"><span id="sProgress">In Progress</span><strong id="progress">0</strong></div>
-   <div class="stat"><span id="sDone">Completed Repairs</span><strong id="completed">0</strong></div>
+   <div class="stat clickable" role="button" tabindex="0" onclick="filterByStatus('Pending')" onkeydown="if(event.key==='Enter'||event.key===' ')filterByStatus('Pending')"><span id="sPending">Pending Repairs</span><strong id="pending">0</strong></div>
+   <div class="stat clickable" role="button" tabindex="0" onclick="filterByStatus('In Progress')" onkeydown="if(event.key==='Enter'||event.key===' ')filterByStatus('In Progress')"><span id="sProgress">In Progress</span><strong id="progress">0</strong></div>
+   <div class="stat clickable" role="button" tabindex="0" onclick="filterByStatus('Completed')" onkeydown="if(event.key==='Enter'||event.key===' ')filterByStatus('Completed')"><span id="sDone">Completed Repairs</span><strong id="completed">0</strong></div>
    <div class="stat"><span id="sDue">Remaining Payment</span><strong id="due">₹0</strong></div>
   </div>
   <div class="panel"><h2 id="recentTitle">Recent Repairs</h2><div class="table-wrap"><table>
@@ -85,7 +85,7 @@ th,td{text-align:left;padding:10px;border-bottom:1px solid #e2e8f0;font-size:14p
     <div class="field"><label id="lMobile">Customer Mobile *</label><input id="mobile" type="tel" required></div>
     <div class="field"><label id="lModel">Mobile Model *</label><input id="model" required></div>
     <div class="field"><label id="lProblem">Repair Problem *</label><input id="problem" required></div>
-    <div class="field"><label id="lStatus">Repairing Status</label><select id="status"><option>Pending</option><option>In Progress</option><option>Completed</option></select></div>
+    <div class="field"><label id="lStatus">Repairing Status</label><select id="status"><option>Pending</option><option>In Progress</option><option>Completed</option><option>Delivered</option><option>Returned Without Repair</option></select></div>
     <div class="field"><label id="lStaff">Staff Name</label><select id="staff"><option>Owner</option><option>Ahmad Ali</option><option>Shaan</option><option>Arup Sarkar</option></select></div>
     <div class="field"><label id="lBill">Total Bill (₹)</label><input id="bill" type="number" min="0" value="0" required></div>
     <div class="field"><label id="lAdvance">Advance Payment (₹)</label><input id="advance" type="number" min="0" value="0" required></div>
@@ -111,7 +111,7 @@ th,td{text-align:left;padding:10px;border-bottom:1px solid #e2e8f0;font-size:14p
  </section>
  <section id="records" class="hidden">
   <div class="panel"><h2 id="recordsTitle">All Customer Records</h2>
-   <input id="search" placeholder="Search customer / mobile / model..." oninput="renderRecords()">
+   <p id="statusFilterLabel" class="muted hidden"></p><button type="button" id="clearStatusFilter" class="secondary hidden" onclick="clearStatusFilter()">Show All Records</button><input id="search" placeholder="Search customer / mobile / model..." oninput="renderRecords()">
    <div class="table-wrap" style="margin-top:14px"><table>
     <thead><tr><th>Customer</th><th>Mobile</th><th>Model</th><th>Problem</th><th>Status</th><th>Bill</th><th>Paid</th><th>Due</th><th>Staff</th><th>Mobile Photo</th><th>Parts Drawing</th><th>Pattern Drawing</th><th>Action</th></tr></thead>
     <tbody id="recordsBody"></tbody>
@@ -126,7 +126,7 @@ const SUPABASE_KEY = 'sb_publishable_P2xxqCj29JspjcLrnJ17_Q_ll0c8ElB';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
 });
-let currentUser = null, currentRole = null, currentName = '', jobs = [], hindi = false;
+let currentUser = null, currentRole = null, currentName = '', jobs = [], hindi = false, currentStatusFilter = ''; 
 const words = {
  en:{loginTitle:'Staff / Owner Login',loginHint:'Owner: enter email. Staff: enter username.',loginLabel:'Email or Username',passwordLabel:'Password',loginBtn:'Login',navDash:'Dashboard',navAdd:'+ New Repair',navRecords:'Customer Records',sCustomers:'Total Repairs',sToday:"Today's New Repairs",sReceived:'Total Payment Received',sPending:'Pending Repairs',sProgress:'In Progress',sDone:'Completed Repairs',sDue:'Remaining Payment',recentTitle:'Recent Repairs',formTitle:'New Repair Entry',lName:'Customer Name *',lMobile:'Customer Mobile *',lModel:'Mobile Model *',lProblem:'Repair Problem *',lStatus:'Repairing Status',lStaff:'Staff Name',lBill:'Total Bill (₹)',lAdvance:'Advance Payment (₹)',lNotes:'Additional Notes',saveBtn:'Save Customer Record',recordsTitle:'All Customer Records',search:'Search customer / mobile / model...',logout:'Logout'},
  hi:{loginTitle:'स्टाफ / ओनर लॉगिन',loginHint:'ओनर: ईमेल डालें। स्टाफ: यूजरनेम डालें।',loginLabel:'ईमेल या यूजरनेम',passwordLabel:'पासवर्ड',loginBtn:'लॉगिन करें',navDash:'डैशबोर्ड',navAdd:'+ नई रिपेयर',navRecords:'ग्राहक रिकॉर्ड',sCustomers:'कुल रिपेयर',sToday:'आज की नई रिपेयर',sReceived:'कुल प्राप्त पेमेंट',sPending:'बाकी रिपेयर',sProgress:'काम जारी',sDone:'पूरी रिपेयर',sDue:'बाकी पेमेंट',recentTitle:'हाल की रिपेयर',formTitle:'नई रिपेयर एंट्री',lName:'ग्राहक का नाम *',lMobile:'ग्राहक मोबाइल नंबर *',lModel:'मोबाइल मॉडल *',lProblem:'मोबाइल की समस्या *',lStatus:'रिपेयरिंग स्टेटस',lStaff:'स्टाफ का नाम',lBill:'कुल बिल (₹)',lAdvance:'एडवांस पेमेंट (₹)',lNotes:'अन्य जानकारी',saveBtn:'ग्राहक रिकॉर्ड सेव करें',recordsTitle:'सभी ग्राहक रिकॉर्ड',search:'ग्राहक / मोबाइल / मॉडल खोजें...',logout:'लॉगआउट'}
@@ -217,6 +217,8 @@ async function photoLink(path,bucket){
 function esc(v){return String(v??'').replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]))}
 function due(j){return Math.max(0,Number(j.total_bill??j.final_cost??0)-Number(j.advance_payment??0))}
 function showPage(p){['dashboard','add','records'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==p));if(p==='records'){closeHistory();renderRecords()}}
+function filterByStatus(status){currentStatusFilter=status;showPage('records');renderRecords()}
+function clearStatusFilter(){currentStatusFilter='';renderRecords()}
 function loginEmail(value){const v=value.trim().toLowerCase();return v.includes('@')?v:v+'@razamobile.local'}
 function togglePassword(){const p=document.getElementById('loginPassword'),b=document.getElementById('eyeBtn');p.type=p.type==='password'?'text':'password';b.textContent=p.type==='password'?'Show':'Hide'}
 async function showLoggedIn(user){
@@ -282,12 +284,15 @@ function renderDashboard(){
 }
 async function renderRecords(){
  const q=(document.getElementById('search')?.value||'').toLowerCase();
- const filtered=jobs.filter(j=>[j.customer_name,j.customer_mobile,j.mobile_model,j.problem].join(' ').toLowerCase().includes(q));
+ const filtered=jobs.filter(j=>(!currentStatusFilter||j.repair_status===currentStatusFilter)&&[j.customer_name,j.customer_mobile,j.mobile_model,j.problem].join(' ').toLowerCase().includes(q));
+  const filterLabel=document.getElementById('statusFilterLabel'),clearBtn=document.getElementById('clearStatusFilter');
+  filterLabel.textContent=currentStatusFilter?'Showing status: '+currentStatusFilter:'';
+  filterLabel.classList.toggle('hidden',!currentStatusFilter);clearBtn.classList.toggle('hidden',!currentStatusFilter);
  const rows=await Promise.all(filtered.map(async j=>{
   const mobilePhoto=await photoLink(j.mobile_photo_path,'mobile-photos');
   const partsDrawing=await photoLink(j.parts_drawing_path,'parts-drawings');
   const patternDrawing=await photoLink(j.pattern_drawing_path,'parts-drawings');
-  return `<tr><td>${esc(j.customer_name)}</td><td>${esc(j.customer_mobile)}</td><td>${esc(j.mobile_model||j.device_name)}</td><td>${esc(j.problem)}</td><td><select onchange="changeStatus('${j.id}',this.value)"><option ${j.repair_status==='Pending'?'selected':''}>Pending</option><option ${j.repair_status==='In Progress'?'selected':''}>In Progress</option><option ${j.repair_status==='Completed'?'selected':''}>Completed</option></select></td><td>${money(j.total_bill??j.final_cost)}</td><td>${money(j.advance_payment)}</td><td>${money(due(j))}</td><td>${esc(j.staff_name)}</td><td>${mobilePhoto}</td><td>${partsDrawing}</td><td>${patternDrawing}</td><td><button type="button" style="background:#16834a" onclick="shareWhatsApp('${j.id}')">WhatsApp</button><br><button type="button" class="secondary" onclick="viewCustomerHistory('${esc(j.customer_mobile).replace(/'/g, '&#39;')}')">History</button> ${currentRole==='owner'?`<button class="danger" onclick="deleteJob('${j.id}')">Delete</button>`:'-'}</td></tr>`;
+  return `<tr><td>${esc(j.customer_name)}</td><td>${esc(j.customer_mobile)}</td><td>${esc(j.mobile_model||j.device_name)}</td><td>${esc(j.problem)}</td><td><select onchange="changeStatus('${j.id}',this.value)"><option ${j.repair_status==='Pending'?'selected':''}>Pending</option><option ${j.repair_status==='In Progress'?'selected':''}>In Progress</option><option ${j.repair_status==='Completed'?'selected':''}>Completed</option><option ${j.repair_status==='Delivered'?'selected':''}>Delivered</option><option ${j.repair_status==='Returned Without Repair'?'selected':''}>Returned Without Repair</option></select></td><td>${money(j.total_bill??j.final_cost)}</td><td>${money(j.advance_payment)}</td><td>${money(due(j))}</td><td>${esc(j.staff_name)}</td><td>${mobilePhoto}</td><td>${partsDrawing}</td><td>${patternDrawing}</td><td><button type="button" style="background:#16834a" onclick="shareWhatsApp('${j.id}')">WhatsApp</button><br><button type="button" class="secondary" onclick="viewCustomerHistory('${esc(j.customer_mobile).replace(/'/g, '&#39;')}')">History</button> ${currentRole==='owner'?`<button class="danger" onclick="deleteJob('${j.id}')">Delete</button>`:'-'}</td></tr>`;
  }));
  document.getElementById('recordsBody').innerHTML=rows.join('')||'<tr><td colspan="13">No records found</td></tr>';
 }
@@ -299,26 +304,25 @@ function shareWhatsApp(id){
  if(phone.length<11||phone.length>13){alert('Customer mobile number is missing or invalid.');return}
  const total=Number(j.total_bill??j.final_cost??0),paid=Number(j.advance_payment??0),balance=Math.max(0,total-paid);
  const date=j.created_at?new Date(j.created_at).toLocaleDateString('en-IN'):'—';
- const message=[
-  '*RAZAMOBILE — REPAIR RECEIPT*',
-  'Repairing Service Center | Islampur, Churipatti Road',
-  'Phone: 7478150393',
-  '------------------------------',
-  'Receipt / Job ID: '+(j.id||'—'),
-  'Date: '+date,
-  'Customer: '+(j.customer_name||'—'),
-  'Mobile: '+(j.customer_mobile||'—'),
-  'Model: '+(j.mobile_model||j.device_name||'—'),
-  'Problem: '+(j.problem||'—'),
-  'Repair Status: '+(j.repair_status||'—'),
-  'Technician: '+(j.staff_name||'—'),
-  '------------------------------',
-  'Total Bill: ₹'+total.toLocaleString('en-IN'),
-  'Advance Paid: ₹'+paid.toLocaleString('en-IN'),
-  'Balance Due: ₹'+balance.toLocaleString('en-IN'),
-  '------------------------------',
-  'Thank you for choosing RazaMobile!'
- ].join('\n');
+ const status=j.repair_status||'Pending';
+ let message;
+ if(status==='Completed'){
+  message='Namaste '+(j.customer_name||'')+' ji! Aapka mobile repair ho gaya hai. Aap apna mobile RazaMobile Repairing Service Center se le ja sakte hain. Dhanyavaad!';
+ }else if(status==='Delivered'){
+  message='Namaste '+(j.customer_name||'')+' ji! Aapka mobile aapko de diya gaya hai. RazaMobile par bharosa karne ke liye dhanyavaad!';
+ }else if(status==='Returned Without Repair'){
+  message='Namaste '+(j.customer_name||'')+' ji. Aapka mobile bina repair kiye wapas kiya ja raha hai. Kripya RazaMobile Repairing Service Center se apna mobile le jaiye. Dhanyavaad!';
+ }else{
+  message=[
+   '*RAZAMOBILE — REPAIR RECEIPT*','Repairing Service Center | Islampur, Churipatti Road',
+   'Phone: 7478150393','------------------------------','Receipt / Job ID: '+(j.id||'—'),
+   'Date: '+date,'Customer: '+(j.customer_name||'—'),'Mobile: '+(j.customer_mobile||'—'),
+   'Model: '+(j.mobile_model||j.device_name||'—'),'Problem: '+(j.problem||'—'),
+   'Repair Status: '+status,'Technician: '+(j.staff_name||'—'),'------------------------------',
+   'Total Bill: ₹'+total.toLocaleString('en-IN'),'Advance Paid: ₹'+paid.toLocaleString('en-IN'),
+   'Balance Due: ₹'+balance.toLocaleString('en-IN'),'------------------------------','Thank you for choosing RazaMobile!'
+  ].join('\n');
+ }
  window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(message),'_blank','noopener');
 }
 
