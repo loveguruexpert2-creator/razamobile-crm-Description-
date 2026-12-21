@@ -302,53 +302,161 @@ async function renderRecords(){
   const mobilePhoto=await photoLink(j.mobile_photo_path,'mobile-photos');
   const partsDrawing=await photoLink(j.parts_drawing_path,'parts-drawings');
   const patternDrawing=await photoLink(j.pattern_drawing_path,'parts-drawings');
-  return `<tr><td>${esc(j.customer_name)}</td><td>${esc(j.customer_mobile)}</td><td>${esc(j.mobile_model||j.device_name)}</td><td>${esc(j.problem)}</td><td><select onchange="changeStatus('${j.id}',this.value)"><option ${j.repair_status==='Pending'?'selected':''}>Pending</option><option ${j.repair_status==='In Progress'?'selected':''}>In Progress</option><option ${j.repair_status==='Completed'?'selected':''}>Completed</option><option ${j.repair_status==='Delivered'?'selected':''}>Delivered</option><option ${j.repair_status==='Returned Without Repair'?'selected':''}>Returned Without Repair</option></select></td><td>${money(j.total_bill??j.final_cost)}</td><td>${money(j.advance_payment)}</td><td>${money(due(j))}</td><td>${esc(j.staff_name)}</td><td>${mobilePhoto}</td><td>${partsDrawing}</td><td>${patternDrawing}</td><td><button type="button" style="background:#16834a" onclick="shareWhatsApp('${j.id}')">WhatsApp</button><br><button type="button" class="secondary" onclick="viewCustomerHistory('${esc(j.customer_mobile).replace(/'/g, '&#39;')}')">History</button> ${currentRole==='owner'?`<button class="danger" onclick="deleteJob('${j.id}')">Delete</button>`:'-'}</td></tr>`;
+  return `<tr><td>${esc(j.customer_name)}</td><td>${esc(j.customer_mobile)}</td><td>${esc(j.mobile_model||j.device_name)}</td><td>${esc(j.problem)}</td><td><select onchange="changeStatus('${j.id}',this.value)"><option ${j.repair_status==='Pending'?'selected':''}>Pending</option><option ${j.repair_status==='In Progress'?'selected':''}>In Progress</option><option ${j.repair_status==='Completed'?'selected':''}>Completed</option><option ${j.repair_status==='Delivered'?'selected':''}>Delivered</option><option ${j.repair_status==='Returned Without Repair'?'selected':''}>Returned Without Repair</option></select></td><td>${money(j.total_bill??j.final_cost)}</td><td>${money(j.advance_payment)}</td><td>${money(due(j))}</td><td>${esc(j.staff_name)}</td><td>${mobilePhoto}</td><td>${partsDrawing}</td><td>${patternDrawing}</td><td><button type="button" style="background:#16834a" onclick="shareWhatsAppCard('${j.id}')">WhatsApp Card</button><br><button type="button" style="background:#2563eb;margin-top:5px" onclick="shareWhatsAppText('${j.id}')">WhatsApp Text</button><br><button type="button" class="secondary" onclick="viewCustomerHistory('${esc(j.customer_mobile).replace(/'/g, '&#39;')}')">History</button> ${currentRole==='owner'?`<button class="danger" onclick="deleteJob('${j.id}')">Delete</button>`:'-'}</td></tr>`;
  }));
  document.getElementById('recordsBody').innerHTML=rows.join('')||'<tr><td colspan="13">No records found</td></tr>';
 }
-function shareWhatsApp(id){
+
+function getJobSheetNo(j){
+  // Use the saved database ID to create a stable, short display number.
+  const raw=String(j.id||'').replace(/-/g,'').toUpperCase();
+  return 'RM-'+(raw.slice(-6)||'NEW');
+}
+function getCardDetails(j){
+  const status=j.repair_status||'Pending';
+  const completed=status==='Completed';
+  const bengaliBrand='রাজামোবাইল';
+  const model=j.mobile_model||j.device_name||'—';
+  const jobNo=getJobSheetNo(j);
+  const customer=j.customer_name||'Customer';
+  const lines=completed
+    ? {enTitle:'REPAIR COMPLETED',bnTitle:'মেরামত সম্পন্ন',enMain:'Your mobile is ready for collection.',bnMain:'আপনার মোবাইলটি নিয়ে যাওয়ার জন্য প্রস্তুত।'}
+    : {enTitle:'SUCCESSFULLY DELIVERED',bnTitle:'সফলভাবে হস্তান্তর করা হয়েছে',enMain:'Thank you for choosing RazaMobile.',bnMain:'রাজামোবাইল বেছে নেওয়ার জন্য আপনাকে ধন্যবাদ।'};
+  return {status,completed,bengaliBrand,model,jobNo,customer,lines};
+}
+function drawRazaCard(j){
+  const d=getCardDetails(j);
+  const canvas=document.createElement('canvas');
+  canvas.width=720; canvas.height=900;
+  const ctx=canvas.getContext('2d');
+  const grad=ctx.createLinearGradient(0,0,720,900);
+  grad.addColorStop(0,'#071b3b'); grad.addColorStop(.55,'#1455a0'); grad.addColorStop(1,'#0b766e');
+  ctx.fillStyle=grad; ctx.fillRect(0,0,720,900);
+  // Soft decorative circles.
+  ctx.globalAlpha=.12; ctx.fillStyle='#ffffff';
+  ctx.beginPath();ctx.arc(650,90,180,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(40,850,170,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+  // Main card.
+  ctx.fillStyle='#ffffff'; roundRect(ctx,38,38,644,824,34);ctx.fill();
+  ctx.fillStyle='#102b50';ctx.textAlign='center';
+  ctx.font='bold 48px Arial';ctx.fillText('RazaMobile',360,112);
+  ctx.fillStyle='#64748b';ctx.font='24px Arial';ctx.fillText('REPAIRING SERVICE CENTER',360,151);
+  ctx.font='21px Arial';ctx.fillText('Islampur, Churipatti Road  |  7478150393',360,185);
+  // Status ribbon.
+  ctx.fillStyle=d.completed?'#e8f7ee':'#e8f1ff';
+  roundRect(ctx,82,220,556,86,18);ctx.fill();
+  ctx.fillStyle=d.completed?'#087443':'#1455a0';
+  ctx.font='bold 30px Arial';ctx.fillText(d.lines.enTitle,360,256);
+  ctx.font='26px "Noto Sans Bengali", "Nirmala UI", sans-serif';
+  ctx.fillText(d.lines.bnTitle,360,290);
+  // Customer and repair details.
+  ctx.textAlign='left';ctx.fillStyle='#64748b';ctx.font='bold 20px Arial';
+  ctx.fillText('CUSTOMER',92,365);ctx.fillText('JOB SHEET NO.',92,445);ctx.fillText('MOBILE MODEL',92,525);
+  ctx.fillStyle='#172033';ctx.font='bold 30px Arial';
+  ctx.fillText(d.customer.slice(0,28),92,405);
+  ctx.fillText(d.jobNo,92,485);
+  ctx.fillText(String(d.model).slice(0,30),92,565);
+  ctx.strokeStyle='#e2e8f0';ctx.lineWidth=2;
+  [425,505,585].forEach(y=>{ctx.beginPath();ctx.moveTo(92,y);ctx.lineTo(628,y);ctx.stroke()});
+  // Thank-you message in English and Bengali only.
+  ctx.textAlign='center';ctx.fillStyle='#102b50';ctx.font='bold 29px Arial';
+  ctx.fillText(d.completed?'Thank you for trusting RazaMobile.':'Thank you for choosing RazaMobile.',360,650);
+  ctx.fillStyle='#334155';ctx.font='25px "Noto Sans Bengali", "Nirmala UI", sans-serif';
+  ctx.fillText(d.completed?'রাজামোবাইল-এর উপর বিশ্বাস রাখার জন্য ধন্যবাদ!':'রাজামোবাইল বেছে নেওয়ার জন্য ধন্যবাদ!',360,694);
+  ctx.fillStyle='#1455a0';ctx.font='bold 25px Arial';
+  ctx.fillText("Visit Again – We're Always Here for You!",360,752);
+  ctx.fillStyle='#334155';ctx.font='23px "Noto Sans Bengali", "Nirmala UI", sans-serif';
+  ctx.fillText('আবার আসবেন – আমরা সবসময় আপনাদের পাশে আছি!',360,790);
+  ctx.fillStyle='#64748b';ctx.font='bold 19px Arial';
+  ctx.fillText('Your Trust Is Our Capital.',360,832);
+  ctx.fillStyle='#64748b';ctx.font='20px "Noto Sans Bengali", "Nirmala UI", sans-serif';
+  ctx.fillText('আপনাদের বিশ্বাসই আমাদের পুঁজি।',360,856);
+  return canvas;
+}
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+async function shareWhatsAppCard(id){
+  const j=jobs.find(x=>String(x.id)===String(id));
+  if(!j){alert('Repair record not found.');return}
+  if(!['Completed','Delivered'].includes(j.repair_status)){
+    alert('The designed thank-you card is available when status is Completed or Delivered.');
+    return;
+  }
+  try{
+    const canvas=drawRazaCard(j);
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+    if(!blob)throw new Error('Could not create the WhatsApp card image.');
+    const file=new File([blob],'RazaMobile-'+getJobSheetNo(j)+'.png',{type:'image/png'});
+    if(navigator.share && (!navigator.canShare || navigator.canShare({files:[file]}))){
+      await navigator.share({files:[file],title:'RazaMobile Repair Update',text:'RazaMobile'});
+    }else{
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');a.href=url;a.download=file.name;a.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1500);
+      alert('Card image downloaded. Open WhatsApp and attach this image to the customer chat.');
+    }
+  }catch(error){
+    if(error.name!=='AbortError')alert('Could not share the card: '+(error.message||String(error)));
+  }
+}
+function shareWhatsAppText(id){
   const j=jobs.find(x=>String(x.id)===String(id));
   if(!j){alert('Repair record not found.');return}
   let phone=String(j.customer_mobile||'').replace(/\D/g,'');
   if(phone.length===10)phone='91'+phone;
   if(phone.length<11||phone.length>13){alert('Customer mobile number is missing or invalid.');return}
-  const total=Number(j.total_bill??j.final_cost??0),paid=Number(j.advance_payment??0),balance=Math.max(0,total-paid);
-  const date=j.created_at?new Date(j.created_at).toLocaleDateString('en-IN'):'—';
-  const status=j.repair_status||'Pending';
+  const d=getCardDetails(j);
   let message;
-  if(status==='Completed'||status==='Delivered'){
-    const choice=prompt('WhatsApp message language / संदेश की भाषा चुनें:\n1 = English\n2 = Hindi\n3 = Bengali','2');
-    if(choice===null)return;
-    if(choice.trim()==='1'){
-      message=status==='Completed'
-        ?'Hello '+(j.customer_name||'')+'! Your mobile repair is complete and your phone is ready for collection. Please visit RazaMobile Repairing Service Center, Islampur, Churipatti Road. Thank you for choosing RazaMobile!'
-        :'Hello '+(j.customer_name||'')+'! Your repaired mobile has been handed over to you. Thank you for trusting RazaMobile. We look forward to serving you again. Please recommend us to your friends and family!';
-    }else if(choice.trim()==='3'){
-      message=status==='Completed'
-        ?'নমস্কার '+(j.customer_name||'')+'! আপনার মোবাইলের মেরামতের কাজ সম্পূর্ণ হয়েছে। আপনি RazaMobile Repairing Service Center, Islampur, Churipatti Road থেকে মোবাইলটি নিয়ে যেতে পারেন। ধন্যবাদ!'
-        :'নমস্কার '+(j.customer_name||'')+'! আপনার মোবাইলটি আপনাকে দিয়ে দেওয়া হয়েছে। RazaMobile-এর উপর ভরসা রাখার জন্য ধন্যবাদ। আবার আসবেন এবং বন্ধু-পরিবারের সঙ্গে আমাদের কথা শেয়ার করবেন!';
-    }else if(choice.trim()==='2'){
-      message=status==='Completed'
-        ?'नमस्ते '+(j.customer_name||'')+' जी! आपके मोबाइल की रिपेयरिंग पूरी हो गई है। आप अपना मोबाइल RazaMobile Repairing Service Center, Islampur, Churipatti Road से ले जा सकते हैं। धन्यवाद!'
-        :'नमस्ते '+(j.customer_name||'')+' जी! आपका मोबाइल आपको दे दिया गया है। RazaMobile पर भरोसा करने के लिए धन्यवाद। दोबारा सेवा का मौका दें और अपने दोस्तों व परिवार को भी हमारे बारे में बताएं!';
-    }else{
-      alert('कृपया 1, 2 या 3 चुनें।');return;
-    }
-  }else if(status==='Returned Without Repair'){
-    message='Namaste '+(j.customer_name||'')+' ji. Aapka mobile bina repair kiye wapas kiya ja raha hai. Kripya RazaMobile Repairing Service Center se apna mobile le jaiye. Dhanyavaad!';
+  if(j.repair_status==='Completed'){
+    message=[
+      'Hello '+d.customer+'!',
+      'Your mobile repair is complete and ready for collection.',
+      'আপনার মোবাইলের মেরামতের কাজ সম্পূর্ণ হয়েছে। মোবাইলটি নিয়ে যাওয়ার জন্য প্রস্তুত।',
+      'Job Sheet No.: '+d.jobNo,
+      'Mobile Model: '+d.model,
+      'Thank you for trusting RazaMobile.',
+      'রাজামোবাইল-এর উপর বিশ্বাস রাখার জন্য ধন্যবাদ!',
+      "Visit Again – We're Always Here for You!",
+      'আবার আসবেন – আমরা সবসময় আপনাদের পাশে আছি!',
+      'Your Trust Is Our Capital.',
+      'আপনাদের বিশ্বাসই আমাদের পুঁজি।',
+      'RazaMobile | Islampur, Churipatti Road | 7478150393'
+    ].join('\n');
+  }else if(j.repair_status==='Delivered'){
+    message=[
+      'Hello '+d.customer+'!',
+      'Your mobile has been successfully delivered.',
+      'আপনার মোবাইলটি সফলভাবে আপনাকে হস্তান্তর করা হয়েছে।',
+      'Job Sheet No.: '+d.jobNo,
+      'Mobile Model: '+d.model,
+      'Thank you for choosing RazaMobile.',
+      'রাজামোবাইল বেছে নেওয়ার জন্য ধন্যবাদ!',
+      "Visit Again – We're Always Here for You!",
+      'আবার আসবেন – আমরা সবসময় আপনাদের পাশে আছি!',
+      'Your Trust Is Our Capital.',
+      'আপনাদের বিশ্বাসই আমাদের পুঁজি।',
+      'RazaMobile | Islampur, Churipatti Road | 7478150393'
+    ].join('\n');
   }else{
     message=[
       '*RAZAMOBILE — REPAIR RECEIPT*','Repairing Service Center | Islampur, Churipatti Road',
-      'Phone: 7478150393','------------------------------','Receipt / Job ID: '+(j.id||'—'),
-      'Date: '+date,'Customer: '+(j.customer_name||'—'),'Mobile: '+(j.customer_mobile||'—'),
-      'Model: '+(j.mobile_model||j.device_name||'—'),'Problem: '+(j.problem||'—'),
-      'Repair Status: '+status,'Technician: '+(j.staff_name||'—'),'------------------------------',
-      'Total Bill: ₹'+total.toLocaleString('en-IN'),'Advance Paid: ₹'+paid.toLocaleString('en-IN'),
-      'Balance Due: ₹'+balance.toLocaleString('en-IN'),'------------------------------','Thank you for choosing RazaMobile!'
+      'Phone: 7478150393','Job Sheet No.: '+d.jobNo,
+      'Date: '+(j.created_at?new Date(j.created_at).toLocaleDateString('en-IN'):'—'),
+      'Customer: '+d.customer,'Mobile: '+(j.customer_mobile||'—'),
+      'Model: '+d.model,'Problem: '+(j.problem||'—'),
+      'Repair Status: '+(j.repair_status||'Pending'),
+      'Total Bill: ₹'+Number(j.total_bill??j.final_cost??0).toLocaleString('en-IN'),
+      'Advance Paid: ₹'+Number(j.advance_payment||0).toLocaleString('en-IN'),
+      'Balance Due: ₹'+due(j).toLocaleString('en-IN'),
+      'ধন্যবাদ! আপনাদের বিশ্বাসই আমাদের পুঁজি।'
     ].join('\n');
   }
   window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(message),'_blank','noopener');
 }
+
 
 function printReceipt(id,format){
  const j=jobs.find(x=>String(x.id)===String(id));if(!j){alert('Repair record not found.');return}
