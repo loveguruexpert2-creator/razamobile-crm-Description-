@@ -72,6 +72,8 @@ th,td{text-align:left;padding:10px;border-bottom:1px solid #e2e8f0;font-size:14p
    <div class="stat clickable" role="button" tabindex="0" onclick="filterByStatus('Pending')" onkeydown="if(event.key==='Enter'||event.key===' ')filterByStatus('Pending')"><span id="sPending">Pending Repairs</span><strong id="pending">0</strong></div>
    <div class="stat clickable" role="button" tabindex="0" onclick="filterByStatus('In Progress')" onkeydown="if(event.key==='Enter'||event.key===' ')filterByStatus('In Progress')"><span id="sProgress">In Progress</span><strong id="progress">0</strong></div>
    <div class="stat clickable" role="button" tabindex="0" onclick="filterByStatus('Completed')" onkeydown="if(event.key==='Enter'||event.key===' ')filterByStatus('Completed')"><span id="sDone">Completed Repairs</span><strong id="completed">0</strong></div>
+   <div class="stat clickable" role="button" tabindex="0" onclick="filterByStatus('Delivered')" onkeydown="if(event.key==='Enter'||event.key===' ')filterByStatus('Delivered')"><span id="sDelivered">Delivered Repairs</span><strong id="delivered">0</strong></div>
+
    <div class="stat"><span id="sDue">Remaining Payment</span><strong id="due">₹0</strong></div>
   </div>
   <div class="panel"><h2 id="recentTitle">Recent Repairs</h2><div class="table-wrap"><table>
@@ -117,7 +119,14 @@ th,td{text-align:left;padding:10px;border-bottom:1px solid #e2e8f0;font-size:14p
     <tbody id="recordsBody"></tbody>
    </table></div>
   </div>
- </section>
+    <div id="historyPanel" class="panel hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+     <h2 id="historyHeading">Customer Repair History</h2>
+     <button type="button" class="secondary" onclick="closeHistory()">Close</button>
+    </div>
+    <div id="historyContent"></div>
+   </div>
+</section>
 </section>
 </main>
 <script>
@@ -128,8 +137,8 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
 });
 let currentUser = null, currentRole = null, currentName = '', jobs = [], hindi = false, currentStatusFilter = ''; 
 const words = {
- en:{loginTitle:'Staff / Owner Login',loginHint:'Owner: enter email. Staff: enter username.',loginLabel:'Email or Username',passwordLabel:'Password',loginBtn:'Login',navDash:'Dashboard',navAdd:'+ New Repair',navRecords:'Customer Records',sCustomers:'Total Repairs',sToday:"Today's New Repairs",sReceived:'Total Payment Received',sPending:'Pending Repairs',sProgress:'In Progress',sDone:'Completed Repairs',sDue:'Remaining Payment',recentTitle:'Recent Repairs',formTitle:'New Repair Entry',lName:'Customer Name *',lMobile:'Customer Mobile *',lModel:'Mobile Model *',lProblem:'Repair Problem *',lStatus:'Repairing Status',lStaff:'Staff Name',lBill:'Total Bill (₹)',lAdvance:'Advance Payment (₹)',lNotes:'Additional Notes',saveBtn:'Save Customer Record',recordsTitle:'All Customer Records',search:'Search customer / mobile / model...',logout:'Logout'},
- hi:{loginTitle:'स्टाफ / ओनर लॉगिन',loginHint:'ओनर: ईमेल डालें। स्टाफ: यूजरनेम डालें।',loginLabel:'ईमेल या यूजरनेम',passwordLabel:'पासवर्ड',loginBtn:'लॉगिन करें',navDash:'डैशबोर्ड',navAdd:'+ नई रिपेयर',navRecords:'ग्राहक रिकॉर्ड',sCustomers:'कुल रिपेयर',sToday:'आज की नई रिपेयर',sReceived:'कुल प्राप्त पेमेंट',sPending:'बाकी रिपेयर',sProgress:'काम जारी',sDone:'पूरी रिपेयर',sDue:'बाकी पेमेंट',recentTitle:'हाल की रिपेयर',formTitle:'नई रिपेयर एंट्री',lName:'ग्राहक का नाम *',lMobile:'ग्राहक मोबाइल नंबर *',lModel:'मोबाइल मॉडल *',lProblem:'मोबाइल की समस्या *',lStatus:'रिपेयरिंग स्टेटस',lStaff:'स्टाफ का नाम',lBill:'कुल बिल (₹)',lAdvance:'एडवांस पेमेंट (₹)',lNotes:'अन्य जानकारी',saveBtn:'ग्राहक रिकॉर्ड सेव करें',recordsTitle:'सभी ग्राहक रिकॉर्ड',search:'ग्राहक / मोबाइल / मॉडल खोजें...',logout:'लॉगआउट'}
+ en:{loginTitle:'Staff / Owner Login',loginHint:'Owner: enter email. Staff: enter username.',loginLabel:'Email or Username',passwordLabel:'Password',loginBtn:'Login',navDash:'Dashboard',navAdd:'+ New Repair',navRecords:'Customer Records',sCustomers:'Total Repairs',sToday:"Today's New Repairs",sReceived:'Total Payment Received',sPending:'Pending Repairs',sProgress:'In Progress',sDone:'Completed Repairs',sDelivered:'Delivered Repairs',sDue:'Remaining Payment',recentTitle:'Recent Repairs',formTitle:'New Repair Entry',lName:'Customer Name *',lMobile:'Customer Mobile *',lModel:'Mobile Model *',lProblem:'Repair Problem *',lStatus:'Repairing Status',lStaff:'Staff Name',lBill:'Total Bill (₹)',lAdvance:'Advance Payment (₹)',lNotes:'Additional Notes',saveBtn:'Save Customer Record',recordsTitle:'All Customer Records',search:'Search customer / mobile / model...',logout:'Logout'},
+ hi:{loginTitle:'स्टाफ / ओनर लॉगिन',loginHint:'ओनर: ईमेल डालें। स्टाफ: यूजरनेम डालें।',loginLabel:'ईमेल या यूजरनेम',passwordLabel:'पासवर्ड',loginBtn:'लॉगिन करें',navDash:'डैशबोर्ड',navAdd:'+ नई रिपेयर',navRecords:'ग्राहक रिकॉर्ड',sCustomers:'कुल रिपेयर',sToday:'आज की नई रिपेयर',sReceived:'कुल प्राप्त पेमेंट',sPending:'बाकी रिपेयर',sProgress:'काम जारी',sDone:'पूरी रिपेयर',sDelivered:'डिलीवर किए गए मोबाइल',sDue:'बाकी पेमेंट',recentTitle:'हाल की रिपेयर',formTitle:'नई रिपेयर एंट्री',lName:'ग्राहक का नाम *',lMobile:'ग्राहक मोबाइल नंबर *',lModel:'मोबाइल मॉडल *',lProblem:'मोबाइल की समस्या *',lStatus:'रिपेयरिंग स्टेटस',lStaff:'स्टाफ का नाम',lBill:'कुल बिल (₹)',lAdvance:'एडवांस पेमेंट (₹)',lNotes:'अन्य जानकारी',saveBtn:'ग्राहक रिकॉर्ड सेव करें',recordsTitle:'सभी ग्राहक रिकॉर्ड',search:'ग्राहक / मोबाइल / मॉडल खोजें...',logout:'लॉगआउट'}
 };
 function setText(id,key){const el=document.getElementById(id);if(el)el.textContent=words[hindi?'hi':'en'][key]}
 function toggleLanguage(){hindi=!hindi;Object.keys(words.en).forEach(k=>{const id=k==='logout'?'logoutBtn':k;setText(id,k)});document.getElementById('langBtn').textContent=hindi?'English':'हिंदी';document.getElementById('search').placeholder=words[hindi?'hi':'en'].search}
@@ -279,6 +288,7 @@ function renderDashboard(){
  document.getElementById('pending').textContent=jobs.filter(j=>j.repair_status==='Pending').length;
  document.getElementById('progress').textContent=jobs.filter(j=>j.repair_status==='In Progress').length;
  document.getElementById('completed').textContent=jobs.filter(j=>j.repair_status==='Completed').length;
+  document.getElementById('delivered').textContent=jobs.filter(j=>j.repair_status==='Delivered').length;
  document.getElementById('due').textContent=money(jobs.reduce((a,j)=>a+due(j),0));
  document.getElementById('recent').innerHTML=jobs.slice(0,5).map(j=>`<tr><td>${esc(j.customer_name)}</td><td>${esc(j.mobile_model||j.device_name)}</td><td>${esc(j.repair_status)}</td><td>${money(due(j))}</td></tr>`).join('')||'<tr><td colspan="4">No records yet</td></tr>';
 }
@@ -297,33 +307,47 @@ async function renderRecords(){
  document.getElementById('recordsBody').innerHTML=rows.join('')||'<tr><td colspan="13">No records found</td></tr>';
 }
 function shareWhatsApp(id){
- const j=jobs.find(x=>String(x.id)===String(id));
- if(!j){alert('Repair record not found.');return}
- let phone=String(j.customer_mobile||'').replace(/\D/g,'');
- if(phone.length===10)phone='91'+phone;
- if(phone.length<11||phone.length>13){alert('Customer mobile number is missing or invalid.');return}
- const total=Number(j.total_bill??j.final_cost??0),paid=Number(j.advance_payment??0),balance=Math.max(0,total-paid);
- const date=j.created_at?new Date(j.created_at).toLocaleDateString('en-IN'):'—';
- const status=j.repair_status||'Pending';
- let message;
- if(status==='Completed'){
-  message='Namaste '+(j.customer_name||'')+' ji! Aapka mobile repair ho gaya hai. Aap apna mobile RazaMobile Repairing Service Center se le ja sakte hain. Dhanyavaad!';
- }else if(status==='Delivered'){
-  message='Namaste '+(j.customer_name||'')+' ji! Aapka mobile aapko de diya gaya hai. RazaMobile par bharosa karne ke liye dhanyavaad!';
- }else if(status==='Returned Without Repair'){
-  message='Namaste '+(j.customer_name||'')+' ji. Aapka mobile bina repair kiye wapas kiya ja raha hai. Kripya RazaMobile Repairing Service Center se apna mobile le jaiye. Dhanyavaad!';
- }else{
-  message=[
-   '*RAZAMOBILE — REPAIR RECEIPT*','Repairing Service Center | Islampur, Churipatti Road',
-   'Phone: 7478150393','------------------------------','Receipt / Job ID: '+(j.id||'—'),
-   'Date: '+date,'Customer: '+(j.customer_name||'—'),'Mobile: '+(j.customer_mobile||'—'),
-   'Model: '+(j.mobile_model||j.device_name||'—'),'Problem: '+(j.problem||'—'),
-   'Repair Status: '+status,'Technician: '+(j.staff_name||'—'),'------------------------------',
-   'Total Bill: ₹'+total.toLocaleString('en-IN'),'Advance Paid: ₹'+paid.toLocaleString('en-IN'),
-   'Balance Due: ₹'+balance.toLocaleString('en-IN'),'------------------------------','Thank you for choosing RazaMobile!'
-  ].join('\n');
- }
- window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(message),'_blank','noopener');
+  const j=jobs.find(x=>String(x.id)===String(id));
+  if(!j){alert('Repair record not found.');return}
+  let phone=String(j.customer_mobile||'').replace(/\D/g,'');
+  if(phone.length===10)phone='91'+phone;
+  if(phone.length<11||phone.length>13){alert('Customer mobile number is missing or invalid.');return}
+  const total=Number(j.total_bill??j.final_cost??0),paid=Number(j.advance_payment??0),balance=Math.max(0,total-paid);
+  const date=j.created_at?new Date(j.created_at).toLocaleDateString('en-IN'):'—';
+  const status=j.repair_status||'Pending';
+  let message;
+  if(status==='Completed'||status==='Delivered'){
+    const choice=prompt('WhatsApp message language / संदेश की भाषा चुनें:\n1 = English\n2 = Hindi\n3 = Bengali','2');
+    if(choice===null)return;
+    if(choice.trim()==='1'){
+      message=status==='Completed'
+        ?'Hello '+(j.customer_name||'')+'! Your mobile repair is complete and your phone is ready for collection. Please visit RazaMobile Repairing Service Center, Islampur, Churipatti Road. Thank you for choosing RazaMobile!'
+        :'Hello '+(j.customer_name||'')+'! Your repaired mobile has been handed over to you. Thank you for trusting RazaMobile. We look forward to serving you again. Please recommend us to your friends and family!';
+    }else if(choice.trim()==='3'){
+      message=status==='Completed'
+        ?'নমস্কার '+(j.customer_name||'')+'! আপনার মোবাইলের মেরামতের কাজ সম্পূর্ণ হয়েছে। আপনি RazaMobile Repairing Service Center, Islampur, Churipatti Road থেকে মোবাইলটি নিয়ে যেতে পারেন। ধন্যবাদ!'
+        :'নমস্কার '+(j.customer_name||'')+'! আপনার মোবাইলটি আপনাকে দিয়ে দেওয়া হয়েছে। RazaMobile-এর উপর ভরসা রাখার জন্য ধন্যবাদ। আবার আসবেন এবং বন্ধু-পরিবারের সঙ্গে আমাদের কথা শেয়ার করবেন!';
+    }else if(choice.trim()==='2'){
+      message=status==='Completed'
+        ?'नमस्ते '+(j.customer_name||'')+' जी! आपके मोबाइल की रिपेयरिंग पूरी हो गई है। आप अपना मोबाइल RazaMobile Repairing Service Center, Islampur, Churipatti Road से ले जा सकते हैं। धन्यवाद!'
+        :'नमस्ते '+(j.customer_name||'')+' जी! आपका मोबाइल आपको दे दिया गया है। RazaMobile पर भरोसा करने के लिए धन्यवाद। दोबारा सेवा का मौका दें और अपने दोस्तों व परिवार को भी हमारे बारे में बताएं!';
+    }else{
+      alert('कृपया 1, 2 या 3 चुनें।');return;
+    }
+  }else if(status==='Returned Without Repair'){
+    message='Namaste '+(j.customer_name||'')+' ji. Aapka mobile bina repair kiye wapas kiya ja raha hai. Kripya RazaMobile Repairing Service Center se apna mobile le jaiye. Dhanyavaad!';
+  }else{
+    message=[
+      '*RAZAMOBILE — REPAIR RECEIPT*','Repairing Service Center | Islampur, Churipatti Road',
+      'Phone: 7478150393','------------------------------','Receipt / Job ID: '+(j.id||'—'),
+      'Date: '+date,'Customer: '+(j.customer_name||'—'),'Mobile: '+(j.customer_mobile||'—'),
+      'Model: '+(j.mobile_model||j.device_name||'—'),'Problem: '+(j.problem||'—'),
+      'Repair Status: '+status,'Technician: '+(j.staff_name||'—'),'------------------------------',
+      'Total Bill: ₹'+total.toLocaleString('en-IN'),'Advance Paid: ₹'+paid.toLocaleString('en-IN'),
+      'Balance Due: ₹'+balance.toLocaleString('en-IN'),'------------------------------','Thank you for choosing RazaMobile!'
+    ].join('\n');
+  }
+  window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(message),'_blank','noopener');
 }
 
 function printReceipt(id,format){
