@@ -395,5 +395,15 @@ async function deleteJob(id){if(currentRole!=='owner')return;if(!confirm('Delete
  }
 })();
 </script>
+ <script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./sw.js')
+      .catch(function(error) {
+        console.log('Service Worker Error:', error);
+      });
+  });
+}
+</script>
 </body>
 </html>
