@@ -1,8 +1,6 @@
 <!doctype html>
 <html lang="en">
 <head>
- <link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#2563eb">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RazaMobile CRM</title>
@@ -394,13 +392,6 @@ async function deleteJob(id){if(currentRole!=='owner')return;if(!confirm('Delete
   await showLoggedIn(session.user);
  }
 })();
-</script>
- <script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function() {
-    navigator.serviceWorker.register('./sw.js');
-  });
-}
 </script>
 </body>
 </html>
