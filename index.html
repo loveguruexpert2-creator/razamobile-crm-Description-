@@ -2,1063 +2,138 @@
 <html lang="en">
 <head>
 <link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#2563eb">
+<meta name="theme-color" content="#1264e8">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RazaMobile CRM</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f1f5f9;color:#172033;font-family:Arial,sans-serif}
-header{background:#102b50;color:#fff;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-header h1{margin:0;font-size:24px}
-header p{margin:5px 0 0;color:#cbd5e1}
-button{border:0;border-radius:8px;padding:10px 14px;background:#1455a0;color:white;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.55;cursor:not-allowed}
-button.secondary{background:#64748b}
-button.danger{background:#c0392b}
-main{max-width:1100px;margin:20px auto;padding:0 14px}
-.panel,.stat{background:white;padding:18px;border-radius:12px;box-shadow:0 2px 9px #0001;margin-bottom:16px}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
-.stat strong{display:block;color:#1455a0;font-size:26px;margin-top:8px}
-.stat.clickable{cursor:pointer;transition:transform .12s,box-shadow .12s}
-.stat.clickable:hover{transform:translateY(-2px);box-shadow:0 4px 14px #0002}
-.stat.clickable:focus{outline:3px solid #93c5fd}
-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.field{display:flex;flex-direction:column;gap:6px}
-.full{grid-column:1/-1}
-input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:7px;font-size:15px}
-textarea{min-height:70px}
-.table-wrap{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:720px}
-th,td{text-align:left;padding:10px;border-bottom:1px solid #e2e8f0;font-size:14px}
-th{background:#f8fafc}
-.hidden{display:none!important}
-.muted{color:#64748b}
-.error{color:#b42318}
-.success{color:#087443}
-#loginPanel{max-width:430px;margin:55px auto}
-.top-actions{display:flex;gap:8px;align-items:center}
-.password-wrap{display:flex;gap:7px}
-.password-wrap input{flex:1;min-width:0}
-.password-wrap button{white-space:nowrap}
-.photo-preview{max-width:150px;max-height:120px;display:none;margin-top:7px;border-radius:8px;border:1px solid #cbd5e1}
-.photo-help{font-size:12px;color:#64748b}
-.drawing-pad{border:1px solid #cbd5e1;border-radius:10px;padding:12px;background:#f8fafc}
-.drawing-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
-.drawing-toolbar select{width:auto;min-width:90px}
-#patternCanvas{display:block;width:min(100%,420px);height:auto;aspect-ratio:1/1;background:#fff;border:1px solid #cbd5e1;border-radius:8px;touch-action:none;margin:8px auto}
-.pattern-status{font-size:13px;color:#64748b;min-height:18px}
-.linkbtn{background:transparent;color:#1455a0;padding:7px 0;text-align:left}
-.whatsapp-success{background:#e8f7ee;border:1px solid #86d6a6;color:#087443;padding:14px;border-radius:10px;margin-top:12px}
-@media(max-width:600px){
- form{grid-template-columns:1fr}
- .full{grid-column:auto}
- header h1{font-size:21px}
-}
+*{box-sizing:border-box} :root{--blue:#1264e8;--navy:#092b59;--bg:#f2f6fc;--line:#e2eaf5;--muted:#64748b}
+body{margin:0;background:var(--bg);color:#172b4d;font-family:Arial,sans-serif}
+header{background:#fff;color:#172b4d;padding:15px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 2px 12px #163b6b12}
+header h1{margin:0;font-size:24px;color:var(--navy)}header p{margin:5px 0 0;color:var(--muted)}
+button{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:#fff;font-weight:bold;cursor:pointer}button:hover{filter:brightness(1.08)}button:disabled{opacity:.55;cursor:not-allowed}button.secondary{background:#64748b}button.danger{background:#c0392b}
+main{max-width:1600px;margin:20px auto;padding:0 18px}.hidden{display:none!important}.muted{color:var(--muted)}.error{color:#b42318}.success{color:#087443}
+#loginPanel{max-width:430px;margin:55px auto}.panel,.stat{background:#fff;padding:18px;border-radius:15px;box-shadow:0 3px 15px #163b6b0c;margin-bottom:16px;border:1px solid #edf2f9}
+.top-actions{display:flex;gap:8px;align-items:center}.password-wrap{display:flex;gap:7px}.password-wrap input{flex:1;min-width:0}.password-wrap button{white-space:nowrap}
+.app-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;align-items:start}
+.sidebar{background:linear-gradient(180deg,#092b59,#06439a);border-radius:17px;padding:18px 12px;color:#fff;position:sticky;top:14px;min-height:calc(100vh - 130px);box-shadow:0 8px 24px #092b5920}
+.brand-small{font-size:20px;font-weight:800;padding:8px 10px 22px;line-height:1.3}.brand-small span{display:block;font-size:11px;font-weight:400;color:#cbdcf5;margin-top:4px}
+nav{display:flex;flex-direction:column;gap:7px}nav button{background:transparent;color:#e7f0ff;text-align:left;padding:13px 12px;border-radius:9px;font-size:14px}nav button:hover,nav button.active{background:#1264e8;color:#fff}
+.content-area{min-width:0}.page-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:2px 0 16px}.page-heading h2{margin:0;color:#102f5b}.page-heading p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.stat{position:relative;overflow:hidden;min-height:112px;padding:18px;border:0}.stat span{font-size:13px;font-weight:bold;color:#fff;opacity:.96}.stat strong{display:block;color:#fff;font-size:28px;margin-top:9px}
+.stat:nth-child(1){background:linear-gradient(135deg,#1264e8,#268bff)}.stat:nth-child(2){background:linear-gradient(135deg,#079447,#24c76a)}.stat:nth-child(3){background:linear-gradient(135deg,#ed7900,#ffad28)}.stat:nth-child(4){background:linear-gradient(135deg,#7433d8,#a45bff)}.stat:nth-child(5){background:linear-gradient(135deg,#0798a8,#13c4d1)}.stat:nth-child(6){background:linear-gradient(135deg,#4b9e16,#83ca31)}.stat:nth-child(7){background:linear-gradient(135deg,#e52d59,#ff5c82)}.stat:nth-child(8){background:linear-gradient(135deg,#173c9b,#2869df)}
+.stat.clickable{cursor:pointer;transition:.2s}.stat.clickable:hover{transform:translateY(-3px);box-shadow:0 8px 20px #163b6b24}.stat.clickable:focus{outline:3px solid #93c5fd}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:6px}.full{grid-column:1/-1}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;background:#fff;color:#172b4d}input:focus,select:focus,textarea:focus{outline:none;border-color:#1264e8;box-shadow:0 0 0 3px #1264e81a}textarea{min-height:75px}label{font-size:14px;font-weight:600}
+.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:720px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);font-size:13px}th{background:#f0f5fc;color:#29486c;white-space:nowrap}tbody tr:hover{background:#f7faff}
+.photo-preview{max-width:150px;max-height:120px;display:none;margin-top:7px;border-radius:8px;border:1px solid #cbd5e1}.photo-help{font-size:12px;color:#64748b}
+.drawing-pad{border:1px solid #cbd5e1;border-radius:10px;padding:12px;background:#f8fafc}.drawing-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.drawing-toolbar select{width:auto;min-width:90px}
+#patternCanvas{display:block;width:min(100%,420px);height:auto;aspect-ratio:1/1;background:#fff;border:1px solid #cbd5e1;border-radius:8px;touch-action:none;margin:8px auto}.pattern-status{font-size:13px;color:#64748b;min-height:18px}
+.linkbtn{background:transparent;color:#1264e8;padding:7px 0;text-align:left}.whatsapp-success{background:#e8f7ee;border:1px solid #86d6a6;color:#087443;padding:14px;border-radius:10px;margin-top:12px}
+.records-layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:15px;align-items:start}.details-panel{position:sticky;top:12px;max-height:calc(100vh - 25px);overflow:auto}.detail-row{padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}.detail-row b{display:block;color:#6b7d93;font-size:11px;text-transform:uppercase;margin-bottom:4px}.status-pill{display:inline-block;border-radius:20px;padding:5px 9px;background:#eaf2ff;color:#1455a0;font-size:12px;font-weight:bold}
+@media(max-width:1050px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.records-layout{grid-template-columns:1fr}.details-panel{position:static;max-height:none}}
+@media(max-width:700px){main{padding:0 9px;margin:12px auto}header{padding:13px}header h1{font-size:21px}.app-layout{grid-template-columns:1fr}.sidebar{position:static;min-height:0;padding:10px}.brand-small{padding:5px 8px 10px}.brand-small span{display:inline;margin-left:5px}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}nav button{text-align:center;padding:10px 5px;font-size:12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{padding:13px;min-height:94px}.stat span{font-size:11px}.stat strong{font-size:22px}.panel{padding:13px}form{grid-template-columns:1fr}.full{grid-column:auto}}
 </style>
 </head>
 <body>
-
-<header>
- <div>
-  <h1>RazaMobile CRM</h1>
-  <p>Repairing Service Center | Customer Management</p>
- </div>
- <div class="top-actions">
-  <span id="who" class="hidden"></span>
-  <button id="langBtn" class="secondary" onclick="toggleLanguage()">हिंदी</button>
-  <button id="logoutBtn" class="secondary hidden" onclick="logout()">Logout</button>
- </div>
-</header>
-
+<header><div><h1>RazaMobile CRM</h1><p>Repairing Service Center | Customer Management</p></div><div class="top-actions"><span id="who" class="hidden"></span><button id="langBtn" class="secondary" onclick="toggleLanguage()">हिंदी</button><button id="logoutBtn" class="secondary hidden" onclick="logout()">Logout</button></div></header>
 <main>
-
 <section id="loginPanel" class="panel">
- <h2 id="loginTitle">Staff / Owner Login</h2>
- <p class="muted" id="loginHint">Owner: enter email. Staff: enter username.</p>
- <form id="loginForm">
-  <div class="field full">
-   <label id="loginLabel">Email or Username</label>
-   <input id="loginId" autocomplete="username" required>
-  </div>
-  <div class="field full">
-   <label id="passwordLabel">Password</label>
-   <div class="password-wrap">
-    <input id="loginPassword" type="password" autocomplete="current-password" required>
-    <button type="button" class="secondary" id="eyeBtn" onclick="togglePassword()">Show</button>
-   </div>
-  </div>
-  <div class="field full">
-   <button type="submit" id="loginBtn">Login</button>
-   <button type="button" class="linkbtn" onclick="forgotPassword()">Forgot / Reset Password?</button>
-   <div id="loginMessage"></div>
-  </div>
- </form>
-</section>
-
-<section id="resetPanel" class="panel hidden" style="max-width:430px;margin:55px auto">
- <h2>Set New Password</h2>
- <form id="resetForm">
-  <div class="field full">
-   <label>New password</label>
-   <input id="newPassword" type="password" minlength="6" required autocomplete="new-password">
-  </div>
-  <div class="field full">
-   <label>Confirm new password</label>
-   <input id="confirmPassword" type="password" minlength="6" required autocomplete="new-password">
-  </div>
-  <div class="field full">
-   <button type="submit">Update Password</button>
-   <div id="resetMessage"></div>
-  </div>
- </form>
-</section>
-
-<section id="appPanel" class="hidden">
-
- <nav>
-  <button onclick="showPage('dashboard')" id="navDash">Dashboard</button>
-  <button onclick="showPage('add')" id="navAdd">+ New Repair</button>
-  <button onclick="showPage('records')" id="navRecords">Customer Records</button>
- </nav>
-
- <section id="dashboard">
-  <div class="grid">
-   <div class="stat"><span id="sCustomers">Total Repairs</span><strong id="total">0</strong></div>
-   <div class="stat"><span id="sToday">Today's New Repairs</span><strong id="todayRepairs">0</strong></div>
-   <div class="stat"><span id="sReceived">Total Payment Received</span><strong id="received">₹0</strong></div>
-   <div class="stat clickable" role="button" tabindex="0" onclick="filterByStatus('Pending')"><span id="sPending">Pending Repairs</span><strong id="pending">0</strong></div>
-   <div class="stat clickable" role="button" tabindex="0" onclick="filterByStatus('In Progress')"><span id="sProgress">In Progress</span><strong id="progress">0</strong></div>
-   <div class="stat clickable" role="button" tabindex="0" onclick="filterByStatus('Completed')"><span id="sDone">Completed Repairs</span><strong id="completed">0</strong></div>
-   <div class="stat clickable" role="button" tabindex="0" onclick="filterByStatus('Delivered')"><span id="sDelivered">Delivered Repairs</span><strong id="delivered">0</strong></div>
-   <div class="stat"><span id="sDue">Remaining Payment</span><strong id="due">₹0</strong></div>
-  </div>
-
-  <div class="panel">
-   <h2 id="recentTitle">Recent Repairs</h2>
-   <div class="table-wrap">
-    <table>
-     <thead><tr><th>Customer</th><th>Model</th><th>Status</th><th>Due</th></tr></thead>
-     <tbody id="recent"></tbody>
-    </table>
-   </div>
-  </div>
- </section>
-
- <section id="add" class="hidden">
-  <div class="panel">
-   <h2 id="formTitle">New Repair Entry</h2>
-
-   <form id="repairForm">
-
-    <div class="field"><label id="lName">Customer Name *</label><input id="name" required></div>
-    <div class="field"><label id="lMobile">Customer Mobile *</label><input id="mobile" type="tel" required></div>
-    <div class="field"><label id="lModel">Mobile Model *</label><input id="model" required></div>
-    <div class="field"><label id="lProblem">Repair Problem *</label><input id="problem" required></div>
-
-    <div class="field">
-     <label id="lStatus">Repairing Status</label>
-     <select id="status">
-      <option>Pending</option>
-      <option>In Progress</option>
-      <option>Completed</option>
-      <option>Delivered</option>
-      <option>Returned Without Repair</option>
-     </select>
-    </div>
-
-    <div class="field">
-     <label id="lStaff">Staff Name</label>
-     <select id="staff">
-      <option>Owner</option>
-      <option>Ahmad Ali</option>
-      <option>Shaan</option>
-      <option>Arup Sarkar</option>
-     </select>
-    </div>
-
-    <div class="field"><label id="lBill">Total Bill (₹)</label><input id="bill" type="number" min="0" value="0" required></div>
-    <div class="field"><label id="lAdvance">Advance Payment (₹)</label><input id="advance" type="number" min="0" value="0" required></div>
-
-    <div class="field">
-     <label>Mobile Photo</label>
-     <input id="mobilePhoto" type="file" accept="image/jpeg,image/png,image/webp">
-     <span class="photo-help">JPG, PNG or WEBP — maximum 5 MB</span>
-     <img id="mobilePhotoPreview" class="photo-preview" alt="Mobile photo preview">
-    </div>
-
-    <div class="field">
-     <label>Parts Drawing / Image</label>
-     <input id="partsDrawing" type="file" accept="image/jpeg,image/png,image/webp">
-     <span class="photo-help">JPG, PNG or WEBP — maximum 5 MB</span>
-     <img id="partsDrawingPreview" class="photo-preview" alt="Parts drawing preview">
-    </div>
-
-    <div class="field full">
-     <label>Pattern / Dotted Drawing (Optional)</label>
-     <div class="drawing-pad">
-      <div class="drawing-toolbar">
-       <label for="patternSize">Grid size</label>
-       <select id="patternSize">
-        <option value="3">3 × 3</option>
-        <option value="4">4 × 4</option>
-        <option value="5">5 × 5</option>
-       </select>
-       <button type="button" class="secondary" id="undoPattern">Undo</button>
-       <button type="button" class="secondary" id="clearPattern">Clear</button>
-      </div>
-      <canvas id="patternCanvas" width="500" height="500" aria-label="Draw a dotted pattern"></canvas>
-      <div class="pattern-status" id="patternStatus">Choose grid size and connect the dots.</div>
-      <span class="photo-help">This marked pattern image is saved in the repair record.</span>
-     </div>
-    </div>
-
-    <div class="field full">
-     <label id="lNotes">Additional Notes</label>
-     <textarea id="notes"></textarea>
-    </div>
-
-    <div class="field full">
-     <button type="submit" id="saveBtn">Save Customer Record</button>
-     <div id="formMessage"></div>
-     <div id="whatsappAfterSave"></div>
-    </div>
-
-   </form>
-  </div>
- </section>
-
- <section id="records" class="hidden">
-  <div class="panel">
-   <h2 id="recordsTitle">All Customer Records</h2>
-   <p id="statusFilterLabel" class="muted hidden"></p>
-   <button type="button" id="clearStatusFilter" class="secondary hidden" onclick="clearStatusFilter()">Show All Records</button>
-   <input id="search" placeholder="Search customer / mobile / model..." oninput="renderRecords()">
-
-   <div class="table-wrap" style="margin-top:14px">
-    <table>
-     <thead>
-      <tr>
-       <th>Customer</th><th>Mobile</th><th>Model</th><th>Problem</th><th>Status</th><th>Bill</th><th>Paid</th><th>Due</th><th>Staff</th><th>Mobile Photo</th><th>Parts Drawing</th><th>Pattern Drawing</th><th>Action</th>
-      </tr>
-     </thead>
-     <tbody id="recordsBody"></tbody>
-    </table>
-   </div>
-  </div>
-
-  <div id="historyPanel" class="panel hidden">
-   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-    <h2 id="historyHeading">Customer Repair History</h2>
-    <button type="button" class="secondary" onclick="closeHistory()">Close</button>
-   </div>
-   <div id="historyContent"></div>
-  </div>
- </section>
-
-</section>
-</main>
-
+<h2 id="loginTitle">Staff / Owner Login</h2><p class="muted" id="loginHint">Owner: enter email. Staff: enter username.</p>
+<form id="loginForm"><div class="field full"><label id="loginLabel">Email or Username</label><input id="loginId" autocomplete="username" required></div>
+<div class="field full"><label id="passwordLabel">Password</label><div class="password-wrap"><input id="loginPassword" type="password" autocomplete="current-password" required><button type="button" class="secondary" id="eyeBtn" onclick="togglePassword()">Show</button></div></div>
+<div class="field full"><button type="submit" id="loginBtn">Login</button><button type="button" class="linkbtn" onclick="forgotPassword()">Forgot / Reset Password?</button><div id="loginMessage"></div></div></form></section>
+<section id="resetPanel" class="panel hidden" style="max-width:430px;margin:55px auto"><h2>Set New Password</h2><form id="resetForm"><div class="field full"><label>New password</label><input id="newPassword" type="password" minlength="6" required></div><div class="field full"><label>Confirm new password</label><input id="confirmPassword" type="password" minlength="6" required></div><div class="field full"><button type="submit">Update Password</button><div id="resetMessage"></div></div></form></section>
+<section id="appPanel" class="hidden"><div class="app-layout">
+<aside class="sidebar"><div class="brand-small">RazaMobile CRM<span>Repair Management System</span></div>
+<nav><button class="active" onclick="showPage('dashboard',this)" id="navDash">▦ &nbsp; Dashboard</button><button onclick="showPage('add',this)" id="navAdd">＋ &nbsp; New Repair</button><button onclick="showPage('records',this)" id="navRecords">▤ &nbsp; Customer Records</button></nav></aside>
+<div class="content-area">
+<section id="dashboard"><div class="page-heading"><div><h2>Dashboard Overview</h2><p>Welcome to RazaMobile Repair Management</p></div><button onclick="loadJobs()">↻ Refresh</button></div>
+<div class="grid">
+<div class="stat"><span id="sCustomers">Total Repairs</span><strong id="total">0</strong></div><div class="stat"><span id="sToday">Today's New Repairs</span><strong id="todayRepairs">0</strong></div><div class="stat"><span id="sReceived">Total Payment Received</span><strong id="received">₹0</strong></div>
+<div class="stat clickable" role="button" tabindex="0" onclick="filterByStatus('Pending')"><span id="sPending">Pending Repairs</span><strong id="pending">0</strong></div><div class="stat clickable" role="button" tabindex="0" onclick="filterByStatus('In Progress')"><span id="sProgress">In Progress</span><strong id="progress">0</strong></div><div class="stat clickable" role="button" tabindex="0" onclick="filterByStatus('Completed')"><span id="sDone">Completed Repairs</span><strong id="completed">0</strong></div><div class="stat clickable" role="button" tabindex="0" onclick="filterByStatus('Delivered')"><span id="sDelivered">Delivered Repairs</span><strong id="delivered">0</strong></div><div class="stat"><span id="sDue">Remaining Payment</span><strong id="due">₹0</strong></div>
+</div><div class="panel"><div class="page-heading"><h2 id="recentTitle">Recent Repairs</h2><button class="secondary" onclick="showPage('records',document.getElementById('navRecords'))">View All Records</button></div><div class="table-wrap"><table><thead><tr><th>Customer</th><th>Model</th><th>Status</th><th>Due</th></tr></thead><tbody id="recent"></tbody></table></div></div></section>
+<section id="add" class="hidden"><div class="panel"><div class="page-heading"><div><h2 id="formTitle">New Repair Entry</h2><p>Enter customer and device information</p></div></div>
+<form id="repairForm">
+<div class="field"><label id="lName">Customer Name *</label><input id="name" required></div><div class="field"><label id="lMobile">Customer Mobile *</label><input id="mobile" type="tel" required></div><div class="field"><label id="lModel">Mobile Model *</label><input id="model" required></div><div class="field"><label id="lProblem">Repair Problem *</label><input id="problem" required></div>
+<div class="field"><label id="lStatus">Repairing Status</label><select id="status"><option>Pending</option><option>In Progress</option><option>Completed</option><option>Delivered</option><option>Returned Without Repair</option></select></div>
+<div class="field"><label id="lStaff">Staff Name</label><select id="staff"><option>Owner</option><option>Ahmad Ali</option><option>Shaan</option><option>Arup Sarkar</option></select></div>
+<div class="field"><label id="lBill">Total Bill (₹)</label><input id="bill" type="number" min="0" value="0" required></div><div class="field"><label id="lAdvance">Advance Payment (₹)</label><input id="advance" type="number" min="0" value="0" required></div>
+<div class="field"><label>Mobile Photo</label><input id="mobilePhoto" type="file" accept="image/jpeg,image/png,image/webp"><span class="photo-help">JPG, PNG or WEBP — maximum 5 MB</span><img id="mobilePhotoPreview" class="photo-preview" alt="Mobile photo preview"></div>
+<div class="field"><label>Parts Drawing / Image</label><input id="partsDrawing" type="file" accept="image/jpeg,image/png,image/webp"><span class="photo-help">JPG, PNG or WEBP — maximum 5 MB</span><img id="partsDrawingPreview" class="photo-preview" alt="Parts drawing preview"></div>
+<div class="field full"><label>Pattern / Dotted Drawing (Optional)</label><div class="drawing-pad"><div class="drawing-toolbar"><label for="patternSize">Grid size</label><select id="patternSize"><option value="3">3 × 3</option><option value="4">4 × 4</option><option value="5">5 × 5</option></select><button type="button" class="secondary" id="undoPattern">Undo</button><button type="button" class="secondary" id="clearPattern">Clear</button></div><canvas id="patternCanvas" width="500" height="500" aria-label="Draw a dotted pattern"></canvas><div class="pattern-status" id="patternStatus">Choose grid size and connect the dots.</div><span class="photo-help">This marked pattern image is saved in the repair record.</span></div></div>
+<div class="field full"><label id="lNotes">Additional Notes</label><textarea id="notes"></textarea></div><div class="field full"><button type="submit" id="saveBtn">Save Customer Record</button><div id="formMessage"></div><div id="whatsappAfterSave"></div></div>
+</form></div></section>
+<section id="records" class="hidden"><div class="page-heading"><div><h2 id="recordsTitle">All Customer Records</h2><p>Search, update status and open a repair detail panel</p></div></div>
+<div class="records-layout"><div class="panel"><p id="statusFilterLabel" class="muted hidden"></p><button type="button" id="clearStatusFilter" class="secondary hidden" onclick="clearStatusFilter()">Show All Records</button><input id="search" placeholder="Search customer / mobile / model / Job No..." oninput="renderRecords()">
+<div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Customer</th><th>Mobile</th><th>Model</th><th>Problem</th><th>Status</th><th>Bill</th><th>Paid</th><th>Due</th><th>Staff</th><th>Photos</th><th>Action</th></tr></thead><tbody id="recordsBody"></tbody></table></div></div>
+<aside id="detailsPanel" class="panel details-panel"><div class="page-heading"><h2 style="font-size:18px">Repair Details</h2><span class="status-pill">Select a record</span></div><p class="muted">Click a customer name or the Details button to view full repair information here.</p><div id="detailsContent"></div></aside></div>
+<div id="historyPanel" class="panel hidden"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 id="historyHeading">Customer Repair History</h2><button type="button" class="secondary" onclick="closeHistory()">Close</button></div><div id="historyContent"></div></div></section>
+</div></div></section></main>
 <script>
 const SUPABASE_URL='https://acwbjfmiccdbnlynkmzm.supabase.co';
 const SUPABASE_KEY='sb_publishable_P2xxqCj29JspjcLrnJ17_Q_ll0c8ElB';
-
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
- auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
-});
-
-let currentUser=null,currentRole=null,currentName='',jobs=[],hindi=false,currentStatusFilter='';
-
-const words={
- en:{
-  loginTitle:'Staff / Owner Login',loginHint:'Owner: enter email. Staff: enter username.',
-  loginLabel:'Email or Username',passwordLabel:'Password',loginBtn:'Login',
-  navDash:'Dashboard',navAdd:'+ New Repair',navRecords:'Customer Records',
-  sCustomers:'Total Repairs',sToday:"Today's New Repairs",sReceived:'Total Payment Received',
-  sPending:'Pending Repairs',sProgress:'In Progress',sDone:'Completed Repairs',
-  sDelivered:'Delivered Repairs',sDue:'Remaining Payment',recentTitle:'Recent Repairs',
-  formTitle:'New Repair Entry',lName:'Customer Name *',lMobile:'Customer Mobile *',
-  lModel:'Mobile Model *',lProblem:'Repair Problem *',lStatus:'Repairing Status',
-  lStaff:'Staff Name',lBill:'Total Bill (₹)',lAdvance:'Advance Payment (₹)',
-  lNotes:'Additional Notes',saveBtn:'Save Customer Record',recordsTitle:'All Customer Records',
-  search:'Search customer / mobile / model...',logout:'Logout'
- },
- hi:{
-  loginTitle:'स्टाफ / ओनर लॉगिन',loginHint:'ओनर: ईमेल डालें। स्टाफ: यूजरनेम डालें।',
-  loginLabel:'ईमेल या यूजरनेम',passwordLabel:'पासवर्ड',loginBtn:'लॉगिन करें',
-  navDash:'डैशबोर्ड',navAdd:'+ नई रिपेयर',navRecords:'ग्राहक रिकॉर्ड',
-  sCustomers:'कुल रिपेयर',sToday:'आज की नई रिपेयर',sReceived:'कुल प्राप्त पेमेंट',
-  sPending:'बाकी रिपेयर',sProgress:'काम जारी',sDone:'पूरी रिपेयर',
-  sDelivered:'डिलीवर किए गए मोबाइल',sDue:'बाकी पेमेंट',recentTitle:'हाल की रिपेयर',
-  formTitle:'नई रिपेयर एंट्री',lName:'ग्राहक का नाम *',lMobile:'ग्राहक मोबाइल नंबर *',
-  lModel:'मोबाइल मॉडल *',lProblem:'मोबाइल की समस्या *',lStatus:'रिपेयरिंग स्टेटस',
-  lStaff:'स्टाफ का नाम',lBill:'कुल बिल (₹)',lAdvance:'एडवांस पेमेंट (₹)',
-  lNotes:'अन्य जानकारी',saveBtn:'ग्राहक रिकॉर्ड सेव करें',recordsTitle:'सभी ग्राहक रिकॉर्ड',
-  search:'ग्राहक / मोबाइल / मॉडल खोजें...',logout:'लॉगआउट'
- }
-};
-
-function setText(id,key){
- const el=document.getElementById(id);
- if(el)el.textContent=words[hindi?'hi':'en'][key];
-}
-
-function toggleLanguage(){
- hindi=!hindi;
- Object.keys(words.en).forEach(k=>{
-  const id=k==='logout'?'logoutBtn':k;
-  setText(id,k);
- });
- document.getElementById('langBtn').textContent=hindi?'English':'हिंदी';
- document.getElementById('search').placeholder=words[hindi?'hi':'en'].search;
-}
-
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let currentUser=null,currentRole=null,currentName='',jobs=[],hindi=false,currentStatusFilter='',selectedJobId=null;
+const words={en:{loginTitle:'Staff / Owner Login',loginHint:'Owner: enter email. Staff: enter username.',loginLabel:'Email or Username',passwordLabel:'Password',loginBtn:'Login',sCustomers:'Total Repairs',sToday:"Today's New Repairs",sReceived:'Total Payment Received',sPending:'Pending Repairs',sProgress:'In Progress',sDone:'Completed Repairs',sDelivered:'Delivered Repairs',sDue:'Remaining Payment',recentTitle:'Recent Repairs',formTitle:'New Repair Entry',lName:'Customer Name *',lMobile:'Customer Mobile *',lModel:'Mobile Model *',lProblem:'Repair Problem *',lStatus:'Repairing Status',lStaff:'Staff Name',lBill:'Total Bill (₹)',lAdvance:'Advance Payment (₹)',lNotes:'Additional Notes',saveBtn:'Save Customer Record',recordsTitle:'All Customer Records',search:'Search customer / mobile / model / Job No...',logout:'Logout'},hi:{loginTitle:'स्टाफ / ओनर लॉगिन',loginHint:'ओनर: ईमेल डालें। स्टाफ: यूजरनेम डालें।',loginLabel:'ईमेल या यूजरनेम',passwordLabel:'पासवर्ड',loginBtn:'लॉगिन करें',sCustomers:'कुल रिपेयर',sToday:'आज की नई रिपेयर',sReceived:'कुल प्राप्त पेमेंट',sPending:'बाकी रिपेयर',sProgress:'काम जारी',sDone:'पूरी रिपेयर',sDelivered:'डिलीवर किए गए मोबाइल',sDue:'बाकी पेमेंट',recentTitle:'हाल की रिपेयर',formTitle:'नई रिपेयर एंट्री',lName:'ग्राहक का नाम *',lMobile:'ग्राहक मोबाइल नंबर *',lModel:'मोबाइल मॉडल *',lProblem:'मोबाइल की समस्या *',lStatus:'रिपेयरिंग स्टेटस',lStaff:'स्टाफ का नाम',lBill:'कुल बिल (₹)',lAdvance:'एडवांस पेमेंट (₹)',lNotes:'अन्य जानकारी',saveBtn:'ग्राहक रिकॉर्ड सेव करें',recordsTitle:'सभी ग्राहक रिकॉर्ड',search:'ग्राहक / मोबाइल / मॉडल खोजें...',logout:'लॉगआउट'}};
+function setText(id,key){const el=document.getElementById(id);if(el)el.textContent=words[hindi?'hi':'en'][key]}
+function toggleLanguage(){hindi=!hindi;Object.keys(words.en).forEach(k=>setText(k==='logout'?'logoutBtn':k,k));document.getElementById('langBtn').textContent=hindi?'English':'हिंदी';document.getElementById('search').placeholder=words[hindi?'hi':'en'].search}
 function money(n){return '₹'+Number(n||0).toLocaleString('en-IN')}
-
-function esc(v){
- return String(v??'').replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
-}
-
-function due(j){
- return Math.max(0,Number(j.total_bill??j.final_cost??0)-Number(j.advance_payment??0));
-}
-
-function previewImage(inputId,previewId){
- const input=document.getElementById(inputId),preview=document.getElementById(previewId);
- input.addEventListener('change',()=>{
-  const file=input.files?.[0];
-  if(!file){preview.removeAttribute('src');preview.style.display='none';return}
-  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){
-   alert('Please choose a JPG, PNG or WEBP image up to 5 MB.');
-   input.value='';preview.removeAttribute('src');preview.style.display='none';return;
-  }
-  preview.src=URL.createObjectURL(file);
-  preview.style.display='block';
- });
-}
-previewImage('mobilePhoto','mobilePhotoPreview');
-previewImage('partsDrawing','partsDrawingPreview');
-
-const patternCanvas=document.getElementById('patternCanvas');
-const patternCtx=patternCanvas.getContext('2d');
-let patternPoints=[],patternActive=false,patternPointer=null;
-
+function esc(v){return String(v??'').replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]))}
+function due(j){return Math.max(0,Number(j.total_bill??j.final_cost??0)-Number(j.advance_payment??0))}
+function getJobSheetNo(j){const raw=String(j.id||'').replace(/-/g,'').toUpperCase();return 'RM-'+(raw.slice(-6)||'NEW')}
+function previewImage(inputId,previewId){const input=document.getElementById(inputId),preview=document.getElementById(previewId);input.addEventListener('change',()=>{const file=input.files?.[0];if(!file){preview.removeAttribute('src');preview.style.display='none';return}if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){alert('Please choose a JPG, PNG or WEBP image up to 5 MB.');input.value='';preview.removeAttribute('src');preview.style.display='none';return}preview.src=URL.createObjectURL(file);preview.style.display='block'})}
+previewImage('mobilePhoto','mobilePhotoPreview');previewImage('partsDrawing','partsDrawingPreview');
+const patternCanvas=document.getElementById('patternCanvas'),patternCtx=patternCanvas.getContext('2d');let patternPoints=[],patternActive=false,patternPointer=null;
 function patternGridSize(){return Number(document.getElementById('patternSize').value)}
-
-function patternCoord(index,size){
- const margin=65,span=patternCanvas.width-margin*2;
- const row=Math.floor(index/size),col=index%size;
- return{x:margin+(col*span/(size-1)),y:margin+(row*span/(size-1))};
-}
-
-function drawPattern(){
- const size=patternGridSize(),ctx=patternCtx;
- ctx.clearRect(0,0,500,500);
- ctx.fillStyle='#fff';ctx.fillRect(0,0,500,500);
- if(patternPoints.length>1){
-  ctx.beginPath();
-  patternPoints.forEach((idx,i)=>{
-   const p=patternCoord(idx,size);
-   if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);
-  });
-  ctx.strokeStyle='#1769aa';ctx.lineWidth=9;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();
-  for(let i=1;i<patternPoints.length;i++){
-   const a=patternCoord(patternPoints[i-1],size),b=patternCoord(patternPoints[i],size);
-   const angle=Math.atan2(b.y-a.y,b.x-a.x),t=.68;
-   const x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t,sz=13;
-   ctx.beginPath();
-   ctx.moveTo(x+Math.cos(angle)*sz,y+Math.sin(angle)*sz);
-   ctx.lineTo(x+Math.cos(angle+2.55)*sz,y+Math.sin(angle+2.55)*sz);
-   ctx.lineTo(x+Math.cos(angle-2.55)*sz,y+Math.sin(angle-2.55)*sz);
-   ctx.closePath();ctx.fillStyle='#fff';ctx.fill();
-  }
- }
- for(let i=0;i<size*size;i++){
-  const p=patternCoord(i,size),order=patternPoints.indexOf(i);
-  ctx.beginPath();ctx.arc(p.x,p.y,15,0,Math.PI*2);
-  ctx.fillStyle=order===0?'#16a34a':order>=0?'#1769aa':'#94a3b8';ctx.fill();
-  ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();
-  if(order>=0){
-   ctx.fillStyle='#fff';ctx.font='bold 15px Arial';
-   ctx.textAlign='center';ctx.textBaseline='middle';
-   ctx.fillText(String(order+1),p.x,p.y+1);
-  }
- }
-}
-
-function pointerPosition(e){
- const r=patternCanvas.getBoundingClientRect();
- return{x:(e.clientX-r.left)*500/r.width,y:(e.clientY-r.top)*500/r.height};
-}
-
-function nearestPatternPoint(pos){
- const size=patternGridSize();let best=-1,dist=Infinity;
- for(let i=0;i<size*size;i++){
-  const p=patternCoord(i,size),d=Math.hypot(p.x-pos.x,p.y-pos.y);
-  if(d<dist){dist=d;best=i}
- }
- return dist<38?best:-1;
-}
-
-function addPatternPoint(index){
- if(index>=0&&!patternPoints.includes(index)){
-  patternPoints.push(index);drawPattern();
-  document.getElementById('patternStatus').textContent='Dots connected: '+patternPoints.length;
- }
-}
-
-patternCanvas.addEventListener('pointerdown',e=>{
- patternActive=true;patternPointer=e.pointerId;
- patternCanvas.setPointerCapture(e.pointerId);
- addPatternPoint(nearestPatternPoint(pointerPosition(e)));
-});
-
-patternCanvas.addEventListener('pointermove',e=>{
- if(patternActive&&e.pointerId===patternPointer)addPatternPoint(nearestPatternPoint(pointerPosition(e)));
-});
-
-function stopPattern(e){
- if(patternPointer===e.pointerId){patternActive=false;patternPointer=null}
-}
-
-patternCanvas.addEventListener('pointerup',stopPattern);
-patternCanvas.addEventListener('pointercancel',stopPattern);
-
-document.getElementById('patternSize').addEventListener('change',()=>{
- patternPoints=[];drawPattern();
- document.getElementById('patternStatus').textContent='Grid changed. Draw a new pattern.';
-});
-
-document.getElementById('undoPattern').addEventListener('click',()=>{
- patternPoints.pop();drawPattern();
- document.getElementById('patternStatus').textContent='Dots connected: '+patternPoints.length;
-});
-
-document.getElementById('clearPattern').addEventListener('click',()=>{
- patternPoints=[];drawPattern();
- document.getElementById('patternStatus').textContent='Drawing cleared.';
-});
-
-drawPattern();
-
-async function patternDrawingFile(){
- if(!patternPoints.length)return null;
- return await new Promise((resolve,reject)=>patternCanvas.toBlob(blob=>{
-  if(!blob){reject(new Error('Could not create pattern image.'));return}
-  resolve(new File([blob],'pattern-drawing.png',{type:'image/png'}));
- },'image/png'));
-}
-
-async function uploadRepairImage(file,bucket){
- if(!file)return null;
- if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024)
-  throw new Error('Image must be JPG, PNG or WEBP and maximum 5 MB.');
- const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
- const path=currentUser.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'-'+safeName;
- const {error}=await db.storage.from(bucket).upload(path,file,{contentType:file.type,upsert:false});
- if(error)throw error;
- return path;
-}
-
-async function photoLink(path,bucket){
- if(!path)return '<span class="muted">—</span>';
- const {data,error}=await db.storage.from(bucket).createSignedUrl(path,3600);
- if(error||!data?.signedUrl)return '<span class="error">Unavailable</span>';
- return `<a href="${esc(data.signedUrl)}" target="_blank" rel="noopener">View</a>`;
-}
-
-function showPage(p){
- ['dashboard','add','records'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==p));
- if(p==='records'){closeHistory();renderRecords()}
-}
-
-function filterByStatus(status){
- currentStatusFilter=status;showPage('records');renderRecords();
-}
-
+function patternCoord(i,size){const m=65,s=patternCanvas.width-m*2,r=Math.floor(i/size),c=i%size;return{x:m+c*s/(size-1),y:m+r*s/(size-1)}}
+function drawPattern(){const size=patternGridSize(),ctx=patternCtx;ctx.clearRect(0,0,500,500);ctx.fillStyle='#fff';ctx.fillRect(0,0,500,500);if(patternPoints.length>1){ctx.beginPath();patternPoints.forEach((idx,i)=>{const p=patternCoord(idx,size);i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)});ctx.strokeStyle='#1769aa';ctx.lineWidth=9;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke()}for(let i=0;i<size*size;i++){const p=patternCoord(i,size),order=patternPoints.indexOf(i);ctx.beginPath();ctx.arc(p.x,p.y,15,0,Math.PI*2);ctx.fillStyle=order===0?'#16a34a':order>=0?'#1769aa':'#94a3b8';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();if(order>=0){ctx.fillStyle='#fff';ctx.font='bold 15px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(order+1),p.x,p.y+1)}}}
+function pointerPosition(e){const r=patternCanvas.getBoundingClientRect();return{x:(e.clientX-r.left)*500/r.width,y:(e.clientY-r.top)*500/r.height}}
+function nearestPatternPoint(pos){let best=-1,dist=Infinity,size=patternGridSize();for(let i=0;i<size*size;i++){const p=patternCoord(i,size),d=Math.hypot(p.x-pos.x,p.y-pos.y);if(d<dist){dist=d;best=i}}return dist<38?best:-1}
+function addPatternPoint(i){if(i>=0&&!patternPoints.includes(i)){patternPoints.push(i);drawPattern();document.getElementById('patternStatus').textContent='Dots connected: '+patternPoints.length}}
+patternCanvas.addEventListener('pointerdown',e=>{patternActive=true;patternPointer=e.pointerId;patternCanvas.setPointerCapture(e.pointerId);addPatternPoint(nearestPatternPoint(pointerPosition(e)))});
+patternCanvas.addEventListener('pointermove',e=>{if(patternActive&&e.pointerId===patternPointer)addPatternPoint(nearestPatternPoint(pointerPosition(e)))});
+function stopPattern(e){if(patternPointer===e.pointerId){patternActive=false;patternPointer=null}}
+patternCanvas.addEventListener('pointerup',stopPattern);patternCanvas.addEventListener('pointercancel',stopPattern);
+document.getElementById('patternSize').addEventListener('change',()=>{patternPoints=[];drawPattern();document.getElementById('patternStatus').textContent='Grid changed. Draw a new pattern.'});
+document.getElementById('undoPattern').addEventListener('click',()=>{patternPoints.pop();drawPattern();document.getElementById('patternStatus').textContent='Dots connected: '+patternPoints.length});
+document.getElementById('clearPattern').addEventListener('click',()=>{patternPoints=[];drawPattern();document.getElementById('patternStatus').textContent='Drawing cleared.'});drawPattern();
+async function patternDrawingFile(){if(!patternPoints.length)return null;return await new Promise((resolve,reject)=>patternCanvas.toBlob(b=>b?resolve(new File([b],'pattern-drawing.png',{type:'image/png'})):reject(new Error('Could not create pattern image.')),'image/png'))}
+async function uploadRepairImage(file,bucket){if(!file)return null;if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024)throw new Error('Image must be JPG, PNG or WEBP and maximum 5 MB.');const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_'),path=currentUser.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'-'+safe;const{error}=await db.storage.from(bucket).upload(path,file,{contentType:file.type,upsert:false});if(error)throw error;return path}
+async function photoLink(path,bucket){if(!path)return '<span class="muted">—</span>';const{data,error}=await db.storage.from(bucket).createSignedUrl(path,3600);if(error||!data?.signedUrl)return '<span class="error">Unavailable</span>';return `<a href="${esc(data.signedUrl)}" target="_blank" rel="noopener">View</a>`}
+function showPage(p,button){['dashboard','add','records'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==p));document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(button)button.classList.add('active');else{const id={dashboard:'navDash',add:'navAdd',records:'navRecords'}[p];document.getElementById(id)?.classList.add('active')}if(p==='records'){closeHistory();renderRecords()}}
+function filterByStatus(s){currentStatusFilter=s;showPage('records',document.getElementById('navRecords'));renderRecords()}
 function clearStatusFilter(){currentStatusFilter='';renderRecords()}
-
-function loginEmail(value){
- const v=value.trim().toLowerCase();
- return v.includes('@')?v:v+'@razamobile.local';
-}
-
-function togglePassword(){
- const p=document.getElementById('loginPassword'),b=document.getElementById('eyeBtn');
- p.type=p.type==='password'?'text':'password';
- b.textContent=p.type==='password'?'Show':'Hide';
-}
-
-async function showLoggedIn(user){
- currentUser=user;
- const {data:roleRow,error:roleError}=await db.from('user_roles')
-  .select('full_name,role,active').eq('user_id',user.id).maybeSingle();
-
- if(roleError||!roleRow||!roleRow.active){
-  currentUser=null;
-  document.getElementById('loginPanel').classList.remove('hidden');
-  document.getElementById('appPanel').classList.add('hidden');
-  const msg=document.getElementById('loginMessage');
-  msg.className='error';
-  msg.textContent=roleError?'Role lookup error: '+roleError.message:'No active role found for this account.';
-  await db.auth.signOut();return;
- }
-
- currentRole=roleRow.role;currentName=roleRow.full_name;
- document.getElementById('loginPanel').classList.add('hidden');
- document.getElementById('resetPanel').classList.add('hidden');
- document.getElementById('appPanel').classList.remove('hidden');
- document.getElementById('logoutBtn').classList.remove('hidden');
- document.getElementById('who').classList.remove('hidden');
- document.getElementById('who').textContent=currentName+' ('+currentRole+')';
- await loadJobs();showPage('dashboard');
-}
-
-document.getElementById('loginForm').addEventListener('submit',async e=>{
- e.preventDefault();
- const msg=document.getElementById('loginMessage');
- msg.className='';msg.textContent='Checking login...';
- const email=loginEmail(document.getElementById('loginId').value);
- const password=document.getElementById('loginPassword').value;
- const {data,error}=await db.auth.signInWithPassword({email,password});
- if(error){msg.className='error';msg.textContent='Login failed: '+error.message;return}
- await showLoggedIn(data.user);
-});
-
-async function forgotPassword(){
- const raw=document.getElementById('loginId').value.trim();
- if(!raw){
-  const m=document.getElementById('loginMessage');m.className='error';
-  m.textContent='Pehle Owner ka registered email likhiye.';return;
- }
- if(!raw.includes('@')){
-  const m=document.getElementById('loginMessage');m.className='error';
-  m.textContent='Staff username par reset email nahi aa sakta. Owner ka registered email use karein.';return;
- }
- const m=document.getElementById('loginMessage');
- m.className='';m.textContent='Reset email bhej rahe hain...';
- const redirectTo=window.location.origin+window.location.pathname;
- const {error}=await db.auth.resetPasswordForEmail(raw,{redirectTo});
- if(error){m.className='error';m.textContent='Reset request failed: '+error.message}
- else{m.className='success';m.textContent='Agar email registered hai to reset link bhej diya gaya hai. Inbox/Spam check karein.'}
-}
-
-document.getElementById('resetForm').addEventListener('submit',async e=>{
- e.preventDefault();
- const p=document.getElementById('newPassword').value;
- const c=document.getElementById('confirmPassword').value;
- const m=document.getElementById('resetMessage');
- if(p!==c){m.className='error';m.textContent='Passwords match nahi karte.';return}
- const {error}=await db.auth.updateUser({password:p});
- if(error){m.className='error';m.textContent='Password update failed: '+error.message;return}
- m.className='success';m.textContent='Password update ho gaya. Ab login karein.';
- await db.auth.signOut();
- document.getElementById('resetPanel').classList.add('hidden');
- document.getElementById('loginPanel').classList.remove('hidden');
-});
-
-db.auth.onAuthStateChange((event,session)=>{
- if(event==='PASSWORD_RECOVERY'){
-  document.getElementById('loginPanel').classList.add('hidden');
-  document.getElementById('appPanel').classList.add('hidden');
-  document.getElementById('resetPanel').classList.remove('hidden');
- }
-});
-
-async function logout(){
- await db.auth.signOut();
- currentUser=null;currentRole=null;jobs=[];
- document.getElementById('appPanel').classList.add('hidden');
- document.getElementById('loginPanel').classList.remove('hidden');
- document.getElementById('logoutBtn').classList.add('hidden');
- document.getElementById('who').classList.add('hidden');
- document.getElementById('loginPassword').value='';
-}
-
-async function loadJobs(){
- const {data,error}=await db.from('repair_jobs').select('*').order('created_at',{ascending:false});
- if(error){alert('Could not load records: '+error.message);return}
- jobs=data||[];renderDashboard();renderRecords();
-}
-
-function renderDashboard(){
- const localToday=new Date();
- const todayKey=[localToday.getFullYear(),String(localToday.getMonth()+1).padStart(2,'0'),String(localToday.getDate()).padStart(2,'0')].join('-');
- const todayCount=jobs.filter(j=>{
-  if(!j.created_at)return false;
-  const d=new Date(j.created_at);
-  const key=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
-  return key===todayKey;
- }).length;
-
- const received=jobs.reduce((sum,j)=>sum+Number(j.advance_payment||0),0);
- document.getElementById('total').textContent=jobs.length;
- document.getElementById('todayRepairs').textContent=todayCount;
- document.getElementById('received').textContent=money(received);
- document.getElementById('pending').textContent=jobs.filter(j=>j.repair_status==='Pending').length;
- document.getElementById('progress').textContent=jobs.filter(j=>j.repair_status==='In Progress').length;
- document.getElementById('completed').textContent=jobs.filter(j=>j.repair_status==='Completed').length;
- document.getElementById('delivered').textContent=jobs.filter(j=>j.repair_status==='Delivered').length;
- document.getElementById('due').textContent=money(jobs.reduce((a,j)=>a+due(j),0));
-
- document.getElementById('recent').innerHTML=jobs.slice(0,5).map(j=>
-  `<tr><td>${esc(j.customer_name)}</td><td>${esc(j.mobile_model||j.device_name)}</td><td>${esc(j.repair_status)}</td><td>${money(due(j))}</td></tr>`
- ).join('')||'<tr><td colspan="4">No records yet</td></tr>';
-}
-
-async function renderRecords(){
- const q=(document.getElementById('search')?.value||'').toLowerCase();
- const filtered=jobs.filter(j=>
-  (!currentStatusFilter||j.repair_status===currentStatusFilter)&&
-  [j.customer_name,j.customer_mobile,j.mobile_model,j.problem].join(' ').toLowerCase().includes(q)
- );
-
- const filterLabel=document.getElementById('statusFilterLabel');
- const clearBtn=document.getElementById('clearStatusFilter');
- filterLabel.textContent=currentStatusFilter?'Showing status: '+currentStatusFilter:'';
- filterLabel.classList.toggle('hidden',!currentStatusFilter);
- clearBtn.classList.toggle('hidden',!currentStatusFilter);
-
- const rows=await Promise.all(filtered.map(async j=>{
-  const mobilePhoto=await photoLink(j.mobile_photo_path,'mobile-photos');
-  const partsDrawing=await photoLink(j.parts_drawing_path,'parts-drawings');
-  const patternDrawing=await photoLink(j.pattern_drawing_path,'parts-drawings');
-
-  return `<tr>
-   <td>${esc(j.customer_name)}</td>
-   <td>${esc(j.customer_mobile)}</td>
-   <td>${esc(j.mobile_model||j.device_name)}</td>
-   <td>${esc(j.problem)}</td>
-   <td><select onchange="changeStatus('${j.id}',this.value)">
-    <option ${j.repair_status==='Pending'?'selected':''}>Pending</option>
-    <option ${j.repair_status==='In Progress'?'selected':''}>In Progress</option>
-    <option ${j.repair_status==='Completed'?'selected':''}>Completed</option>
-    <option ${j.repair_status==='Delivered'?'selected':''}>Delivered</option>
-    <option ${j.repair_status==='Returned Without Repair'?'selected':''}>Returned Without Repair</option>
-   </select></td>
-   <td>${money(j.total_bill??j.final_cost)}</td>
-   <td>${money(j.advance_payment)}</td>
-   <td>${money(due(j))}</td>
-   <td>${esc(j.staff_name)}</td>
-   <td>${mobilePhoto}</td>
-   <td>${partsDrawing}</td>
-   <td>${patternDrawing}</td>
-   <td>
-    <button type="button" style="background:#16834a" onclick="shareWhatsAppCard('${j.id}')">WhatsApp Card</button><br>
-    <button type="button" style="background:#2563eb;margin-top:5px" onclick="shareWhatsAppText('${j.id}')">WhatsApp Text</button><br>
-    <button type="button" class="secondary" onclick="viewCustomerHistory('${esc(j.customer_mobile)}')">History</button>
-    ${currentRole==='owner'?`<button class="danger" onclick="deleteJob('${j.id}')">Delete</button>`:'-'}
-    <br><button type="button" class="secondary" style="margin-top:5px" onclick="printReceipt('${j.id}','a4')">A4 Receipt</button>
-    <button type="button" class="secondary" style="margin-top:5px" onclick="printReceipt('${j.id}','thermal')">Small Receipt</button>
-   </td>
-  </tr>`;
- }));
-
- document.getElementById('recordsBody').innerHTML=rows.join('')||'<tr><td colspan="13">No records found</td></tr>';
-}
-
-function getJobSheetNo(j){
- const raw=String(j.id||'').replace(/-/g,'').toUpperCase();
- return 'RM-'+(raw.slice(-6)||'NEW');
-}
-
-/* NEW: Confirmation message for every new repair */
-function buildNewRepairMessage(j){
- const jobNo=getJobSheetNo(j);
- const customer=j.customer_name||'Customer';
- const model=j.mobile_model||j.device_name||'—';
- const status=j.repair_status||'Pending';
- const total=Number(j.total_bill??j.final_cost??0);
- const paid=Number(j.advance_payment||0);
- const balance=Math.max(0,total-paid);
-
- return [
-  'Hello '+customer+'!',
-  '',
-  'Thank you for choosing RazaMobile.',
-  'Your mobile repair has been registered successfully.',
-  '',
-  'REPAIR DETAILS',
-  'Job Sheet No.: '+jobNo,
-  'Mobile Model: '+model,
-  'Problem: '+(j.problem||'—'),
-  'Repair Status: '+status,
-  'Estimated Total Bill: ₹'+total.toLocaleString('en-IN'),
-  'Advance Paid: ₹'+paid.toLocaleString('en-IN'),
-  'Remaining Balance: ₹'+balance.toLocaleString('en-IN'),
-  '',
-  'আপনার মোবাইল মেরামতের জন্য সফলভাবে জমা নেওয়া হয়েছে।',
-  'জব শিট নম্বর: '+jobNo,
-  'মোবাইল মডেল: '+model,
-  'সমস্যা: '+(j.problem||'—'),
-  'বর্তমান অবস্থা: '+status,
-  'মোট বিল: ₹'+total.toLocaleString('en-IN'),
-  'অগ্রিম জমা: ₹'+paid.toLocaleString('en-IN'),
-  'বাকি টাকা: ₹'+balance.toLocaleString('en-IN'),
-  '',
-  'Please wait for our next update.',
-  'পরবর্তী আপডেটের জন্য অপেক্ষা করুন।',
-  '',
-  'Your Trust Is Our Capital.',
-  'আপনাদের বিশ্বাসই আমাদের পুঁজি।',
-  '',
-  'RazaMobile | Islampur, Churipatti Road',
-  'Phone: 7478150393'
- ].join('\n');
-}
-
-function customerWhatsAppUrl(j,message){
- let phone=String(j.customer_mobile||'').replace(/\D/g,'');
- if(phone.length===10)phone='91'+phone;
- if(phone.length<11||phone.length>13){
-  throw new Error('Customer mobile number is missing or invalid. Please check the number.');
- }
- return 'https://wa.me/'+phone+'?text='+encodeURIComponent(message);
-}
-
-function openWhatsAppForNewRepair(j){
- const box=document.getElementById('whatsappAfterSave');
- try{
-  const message=buildNewRepairMessage(j);
-  const url=customerWhatsAppUrl(j,message);
-  box.innerHTML='<div class="whatsapp-success"><strong>Repair saved successfully!</strong><br>Customer WhatsApp message is ready.<br><button type="button" style="background:#16834a;margin-top:10px" onclick="openSavedWhatsApp()">Open Customer WhatsApp</button></div>';
-  window.lastRazaWhatsAppUrl=url;
-  return url;
- }catch(error){
-  box.innerHTML='<div class="error">Record saved, but WhatsApp could not open: '+esc(error.message)+'</div>';
-  return null;
- }
-}
-
-function openSavedWhatsApp(){
- if(window.lastRazaWhatsAppUrl)window.open(window.lastRazaWhatsAppUrl,'_blank');
-}
-
-function getCardDetails(j){
- const status=j.repair_status||'Pending';
- const completed=status==='Completed';
- const bengaliBrand='রাজামোবাইল';
- const model=j.mobile_model||j.device_name||'—';
- const jobNo=getJobSheetNo(j);
- const customer=j.customer_name||'Customer';
- const lines=completed
-  ?{enTitle:'REPAIR COMPLETED',bnTitle:'মেরামত সম্পন্ন',enMain:'Your mobile is ready for collection.',bnMain:'আপনার মোবাইলটি নিয়ে যাওয়ার জন্য প্রস্তুত।'}
-  :{enTitle:'SUCCESSFULLY DELIVERED',bnTitle:'সফলভাবে হস্তান্তর করা হয়েছে',enMain:'Thank you for choosing RazaMobile.',bnMain:'রাজামোবাইল বেছে নেওয়ার জন্য আপনাকে ধন্যবাদ।'};
- return{status,completed,bengaliBrand,model,jobNo,customer,lines};
-}
-
-function roundRect(ctx,x,y,w,h,r){
- ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);
- ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);
- ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
-}
-
-function drawRazaCard(j){
- const d=getCardDetails(j);
- const canvas=document.createElement('canvas');
- canvas.width=720;canvas.height=900;
- const ctx=canvas.getContext('2d');
- const grad=ctx.createLinearGradient(0,0,720,900);
- grad.addColorStop(0,'#071b3b');grad.addColorStop(.55,'#1455a0');grad.addColorStop(1,'#0b766e');
- ctx.fillStyle=grad;ctx.fillRect(0,0,720,900);
- ctx.globalAlpha=.12;ctx.fillStyle='#ffffff';
- ctx.beginPath();ctx.arc(650,90,180,0,Math.PI*2);ctx.fill();
- ctx.beginPath();ctx.arc(40,850,170,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
- ctx.fillStyle='#ffffff';roundRect(ctx,38,38,644,824,34);ctx.fill();
- ctx.fillStyle='#102b50';ctx.textAlign='center';
- ctx.font='bold 48px Arial';ctx.fillText('RazaMobile',360,112);
- ctx.fillStyle='#64748b';ctx.font='24px Arial';ctx.fillText('REPAIRING SERVICE CENTER',360,151);
- ctx.font='21px Arial';ctx.fillText('Islampur, Churipatti Road | 7478150393',360,185);
- ctx.fillStyle=d.completed?'#e8f7ee':'#e8f1ff';roundRect(ctx,82,220,556,86,18);ctx.fill();
- ctx.fillStyle=d.completed?'#087443':'#1455a0';
- ctx.font='bold 30px Arial';ctx.fillText(d.lines.enTitle,360,256);
- ctx.font='26px "Noto Sans Bengali","Nirmala UI",sans-serif';ctx.fillText(d.lines.bnTitle,360,290);
- ctx.textAlign='left';ctx.fillStyle='#64748b';ctx.font='bold 20px Arial';
- ctx.fillText('CUSTOMER',92,365);ctx.fillText('JOB SHEET NO.',92,445);ctx.fillText('MOBILE MODEL',92,525);
- ctx.fillStyle='#172033';ctx.font='bold 30px Arial';
- ctx.fillText(d.customer.slice(0,28),92,405);ctx.fillText(d.jobNo,92,485);ctx.fillText(String(d.model).slice(0,30),92,565);
- ctx.strokeStyle='#e2e8f0';ctx.lineWidth=2;
- [425,505,585].forEach(y=>{ctx.beginPath();ctx.moveTo(92,y);ctx.lineTo(628,y);ctx.stroke()});
- ctx.textAlign='center';ctx.fillStyle='#102b50';ctx.font='bold 29px Arial';
- ctx.fillText(d.completed?'Thank you for trusting RazaMobile.':'Thank you for choosing RazaMobile.',360,650);
- ctx.fillStyle='#334155';ctx.font='25px "Noto Sans Bengali","Nirmala UI",sans-serif';
- ctx.fillText(d.completed?'রাজামোবাইল-এর উপর বিশ্বাস রাখার জন্য ধন্যবাদ!':'রাজামোবাইল বেছে নেওয়ার জন্য ধন্যবাদ!',360,694);
- ctx.fillStyle='#1455a0';ctx.font='bold 25px Arial';
- ctx.fillText("Visit Again – We're Always Here for You!",360,752);
- ctx.fillStyle='#334155';ctx.font='23px "Noto Sans Bengali","Nirmala UI",sans-serif';
- ctx.fillText('আবার আসবেন – আমরা সবসময় আপনাদের পাশে আছি!',360,790);
- ctx.fillStyle='#64748b';ctx.font='bold 19px Arial';ctx.fillText('Your Trust Is Our Capital.',360,832);
- ctx.font='20px "Noto Sans Bengali","Nirmala UI",sans-serif';
- ctx.fillText('আপনাদের বিশ্বাসই আমাদের পুঁজি।',360,856);
- return canvas;
-}
-
-async function shareWhatsAppCard(id){
- const j=jobs.find(x=>String(x.id)===String(id));
- if(!j){alert('Repair record not found.');return}
- if(!['Completed','Delivered'].includes(j.repair_status)){
-  alert('The designed thank-you card is available when status is Completed or Delivered.');
-  return;
- }
- try{
-  const canvas=drawRazaCard(j);
-  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
-  if(!blob)throw new Error('Could not create the WhatsApp card image.');
-  const file=new File([blob],'RazaMobile-'+getJobSheetNo(j)+'.png',{type:'image/png'});
-  if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){
-   await navigator.share({files:[file],title:'RazaMobile Repair Update',text:'RazaMobile'});
-  }else{
-   const url=URL.createObjectURL(blob);
-   const a=document.createElement('a');a.href=url;a.download=file.name;a.click();
-   setTimeout(()=>URL.revokeObjectURL(url),1500);
-   alert('Card image downloaded. Open WhatsApp and attach this image to the customer chat.');
-  }
- }catch(error){
-  if(error.name!=='AbortError')alert('Could not share the card: '+(error.message||String(error)));
- }
-}
-
-function shareWhatsAppText(id){
- const j=jobs.find(x=>String(x.id)===String(id));
- if(!j){alert('Repair record not found.');return}
- const d=getCardDetails(j);
- let message;
-
- if(j.repair_status==='Completed'){
-  message=[
-   'Hello '+d.customer+'!',
-   'Your mobile repair is complete and ready for collection.',
-   'আপনার মোবাইলের মেরামতের কাজ সম্পূর্ণ হয়েছে। মোবাইলটি নিয়ে যাওয়ার জন্য প্রস্তুত।',
-   'Job Sheet No.: '+d.jobNo,
-   'Mobile Model: '+d.model,
-   'Thank you for trusting RazaMobile.',
-   'রাজামোবাইল-এর উপর বিশ্বাস রাখার জন্য ধন্যবাদ!',
-   "Visit Again – We're Always Here for You!",
-   'আবার আসবেন – আমরা সবসময় আপনাদের পাশে আছি!',
-   'Your Trust Is Our Capital.',
-   'আপনাদের বিশ্বাসই আমাদের পুঁজি।',
-   'RazaMobile | Islampur, Churipatti Road | 7478150393'
-  ].join('\n');
- }else if(j.repair_status==='Delivered'){
-  message=[
-   'Hello '+d.customer+'!',
-   'Your mobile has been successfully delivered.',
-   'আপনার মোবাইলটি সফলভাবে আপনাকে হস্তান্তর করা হয়েছে।',
-   'Job Sheet No.: '+d.jobNo,
-   'Mobile Model: '+d.model,
-   'Thank you for choosing RazaMobile.',
-   'রাজামোবাইল বেছে নেওয়ার জন্য ধন্যবাদ!',
-   "Visit Again – We're Always Here for You!",
-   'আবার আসবেন – আমরা সবসময় আপনাদের পাশে আছি!',
-   'Your Trust Is Our Capital.',
-   'আপনাদের বিশ্বাসই আমাদের পুঁজি।',
-   'RazaMobile | Islampur, Churipatti Road | 7478150393'
-  ].join('\n');
- }else{
-  message=buildNewRepairMessage(j);
- }
-
- try{
-  window.open(customerWhatsAppUrl(j,message),'_blank');
- }catch(error){alert(error.message)}
-}
-
-function printReceipt(id,format){
- const j=jobs.find(x=>String(x.id)===String(id));
- if(!j){alert('Repair record not found.');return}
- const total=Number(j.total_bill??j.final_cost??0);
- const paid=Number(j.advance_payment??0);
- const balance=Math.max(0,total-paid);
- const date=j.created_at?new Date(j.created_at).toLocaleString('en-IN'):'—';
- const escR=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const thermal=format==='thermal';
- const w=window.open('','_blank');
- if(!w){alert('Please allow pop-ups to print the receipt.');return}
- w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>RazaMobile Receipt</title><style>
- *{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#111;margin:0;padding:${thermal?'4mm':'12mm'};font-size:${thermal?'11px':'14px'};width:${thermal?'80mm':'auto'};max-width:100%}
- .receipt{width:100%;margin:auto}.center{text-align:center}.brand{font-size:${thermal?'18px':'26px'};font-weight:900}
- .muted{color:#444}.line{border-top:1px dashed #555;margin:9px 0}
- .row{display:flex;justify-content:space-between;gap:8px;padding:4px 0}
- .row span:first-child{color:#333}.row b{text-align:right;overflow-wrap:anywhere}
- .total{font-size:${thermal?'14px':'18px'};font-weight:900;border-top:1px solid #222;margin-top:7px;padding-top:8px}
- .small{font-size:10px}.thanks{font-weight:bold;margin-top:16px}.actions{text-align:center;margin:12px 0}
- @page{size:${thermal?'80mm auto':'A4'};margin:${thermal?'3mm':'12mm'}}
- @media print{.actions{display:none}body{padding:0;width:auto}}
- </style></head><body><main class="receipt">
- <div class="center"><div class="brand">RazaMobile</div><b>Repairing Service Center</b>
- <div>Islampur, Churipatti Road</div><div>Phone: 7478150393</div></div>
- <div class="line"></div><div class="center"><b>REPAIR RECEIPT</b><div class="small">Customer Copy</div></div>
- <div class="line"></div>
- <div class="row"><span>Receipt / Job ID</span><b>${escR(getJobSheetNo(j))}</b></div>
- <div class="row"><span>Date</span><b>${escR(date)}</b></div>
- <div class="row"><span>Customer</span><b>${escR(j.customer_name)}</b></div>
- <div class="row"><span>Mobile</span><b>${escR(j.customer_mobile)}</b></div>
- <div class="line"></div><b>DEVICE DETAILS</b>
- <div class="row"><span>Model</span><b>${escR(j.mobile_model||j.device_name)}</b></div>
- <div class="row"><span>Problem</span><b>${escR(j.problem)}</b></div>
- <div class="row"><span>Status</span><b>${escR(j.repair_status)}</b></div>
- <div class="row"><span>Technician</span><b>${escR(j.staff_name)}</b></div>
- <div class="line"></div><b>PAYMENT SUMMARY</b>
- <div class="row"><span>Total Bill</span><b>₹${total.toLocaleString('en-IN')}</b></div>
- <div class="row"><span>Advance Paid</span><b>₹${paid.toLocaleString('en-IN')}</b></div>
- <div class="row total"><span>Balance Due</span><b>₹${balance.toLocaleString('en-IN')}</b></div>
- <div class="line"></div><div class="center small">Please keep this receipt to collect your device.<br>Final repair cost may change after diagnosis and approval.</div>
- <div class="center thanks">Thank you for choosing RazaMobile!</div><div class="line"></div>
- <div class="row"><span>Customer Signature</span><span>____________</span></div>
- <div class="center small">Generated by RazaMobile CRM</div></main>
- <div class="actions"><button onclick="window.print()">Print Receipt</button></div>
- </body></html>`);
- w.document.close();
-}
-
-function closeHistory(){
- const panel=document.getElementById('historyPanel');
- if(panel)panel.classList.add('hidden');
-}
-
-function viewCustomerHistory(phone){
- const matches=jobs.filter(j=>String(j.customer_mobile||'').replace(/\D/g,'')===String(phone||'').replace(/\D/g,''));
- const panel=document.getElementById('historyPanel');
- const heading=document.getElementById('historyHeading');
- const content=document.getElementById('historyContent');
- if(!matches.length){alert('No repair history found for this mobile number.');return}
- heading.textContent='Repair History — '+(matches[0].customer_name||'Customer')+' ('+phone+')';
- content.innerHTML='<p><strong>Total visits:</strong> '+matches.length+'</p>'+matches.map((j,i)=>{
-  const date=j.created_at?new Date(j.created_at).toLocaleString():'Date not available';
-  return `<div style="border:1px solid #ddd;border-radius:10px;padding:12px;margin:10px 0">
-   <strong>Repair #${matches.length-i}</strong> — ${esc(date)}<br>
-   <strong>Model:</strong> ${esc(j.mobile_model||j.device_name||'-')}<br>
-   <strong>Problem:</strong> ${esc(j.problem||'-')}<br>
-   <strong>Status:</strong> ${esc(j.repair_status||'-')}<br>
-   <strong>Bill:</strong> ${money(j.total_bill??j.final_cost)} |
-   <strong>Paid:</strong> ${money(j.advance_payment)} |
-   <strong>Due:</strong> ${money(due(j))}<br>
-   <strong>Staff:</strong> ${esc(j.staff_name||'-')}
-  </div>`;
- }).join('');
- panel.classList.remove('hidden');
- panel.scrollIntoView({behavior:'smooth',block:'start'});
-}
-
-/* SAVE REPAIR + PREPARE WHATSAPP MESSAGE */
-document.getElementById('repairForm').addEventListener('submit',async e=>{
- e.preventDefault();
-
- const bill=Number(document.getElementById('bill').value||0);
- const advance=Number(document.getElementById('advance').value||0);
- const msg=document.getElementById('formMessage');
- const saveBtn=document.getElementById('saveBtn');
- const waBox=document.getElementById('whatsappAfterSave');
-
- waBox.innerHTML='';
-
- if(advance>bill){
-  msg.className='error';msg.textContent='Advance cannot be greater than bill.';
-  return;
- }
-
- const model=document.getElementById('model').value.trim();
- const mobileFile=document.getElementById('mobilePhoto').files?.[0]||null;
- const partsFile=document.getElementById('partsDrawing').files?.[0]||null;
-
- try{
-  saveBtn.disabled=true;
-  msg.className='';
-  msg.textContent='Uploading photos and saving record...';
-
-  const mobilePath=await uploadRepairImage(mobileFile,'mobile-photos');
-  const partsPath=await uploadRepairImage(partsFile,'parts-drawings');
-  const patternFile=await patternDrawingFile();
-  const patternPath=await uploadRepairImage(patternFile,'parts-drawings');
-
-  const row={
-   customer_name:document.getElementById('name').value.trim(),
-   customer_mobile:document.getElementById('mobile').value.trim(),
-   mobile_model:model,
-   device_name:model,
-   problem:document.getElementById('problem').value.trim(),
-   repair_status:document.getElementById('status').value,
-   staff_name:document.getElementById('staff').value,
-   total_bill:bill,
-   final_cost:bill,
-   estimated_cost:bill,
-   advance_payment:advance,
-   notes:document.getElementById('notes').value,
-   mobile_photo_path:mobilePath,
-   parts_drawing_path:partsPath,
-   pattern_drawing_path:patternPath
-  };
-
-  const {data:savedJob,error}=await db.from('repair_jobs').insert(row).select('*').single();
-  if(error)throw error;
-
-  msg.className='success';
-  msg.textContent='Record and photos saved successfully!';
-
-  e.target.reset();
-  document.getElementById('bill').value=0;
-  document.getElementById('advance').value=0;
-
-  ['mobilePhotoPreview','partsDrawingPreview'].forEach(id=>{
-   const el=document.getElementById(id);
-   el.removeAttribute('src');
-   el.style.display='none';
-  });
-
-  patternPoints=[];
-  drawPattern();
-  document.getElementById('patternStatus').textContent='Drawing cleared.';
-
-  await loadJobs();
-
-  /* Show a direct WhatsApp button for this saved customer's number */
-  openWhatsAppForNewRepair(savedJob);
-
-  showPage('add');
-
- }catch(error){
-  msg.className='error';
-  msg.textContent='Save/upload failed: '+(error.message||String(error));
- }finally{
-  saveBtn.disabled=false;
- }
-});
-
-async function changeStatus(id,status){
- const {error}=await db.from('repair_jobs').update({repair_status:status}).eq('id',id);
- if(error){alert('Status update failed: '+error.message);await loadJobs();return}
- await loadJobs();
-}
-
-async function deleteJob(id){
- if(currentRole!=='owner')return;
- if(!confirm('Delete this repair record?'))return;
- const {error}=await db.from('repair_jobs').delete().eq('id',id);
- if(error){alert('Delete failed: '+error.message);return}
- await loadJobs();
-}
-
-(async function boot(){
- const {data:{session},error}=await db.auth.getSession();
- if(error){console.error(error);return}
- if(session){
-  if(window.location.hash.includes('type=recovery'))return;
-  await showLoggedIn(session.user);
- }
-})();
+function loginEmail(v){v=v.trim().toLowerCase();return v.includes('@')?v:v+'@razamobile.local'}
+function togglePassword(){const p=document.getElementById('loginPassword'),b=document.getElementById('eyeBtn');p.type=p.type==='password'?'text':'password';b.textContent=p.type==='password'?'Show':'Hide'}
+async function showLoggedIn(user){currentUser=user;const{data:r,error}=await db.from('user_roles').select('full_name,role,active').eq('user_id',user.id).maybeSingle();if(error||!r||!r.active){currentUser=null;document.getElementById('loginPanel').classList.remove('hidden');document.getElementById('appPanel').classList.add('hidden');const m=document.getElementById('loginMessage');m.className='error';m.textContent=error?'Role lookup error: '+error.message:'No active role found for this account.';await db.auth.signOut();return}currentRole=r.role;currentName=r.full_name;document.getElementById('loginPanel').classList.add('hidden');document.getElementById('resetPanel').classList.add('hidden');document.getElementById('appPanel').classList.remove('hidden');document.getElementById('logoutBtn').classList.remove('hidden');document.getElementById('who').classList.remove('hidden');document.getElementById('who').textContent=currentName+' ('+currentRole+')';await loadJobs();showPage('dashboard')}
+document.getElementById('loginForm').addEventListener('submit',async e=>{e.preventDefault();const m=document.getElementById('loginMessage');m.textContent='Checking login...';const{data,error}=await db.auth.signInWithPassword({email:loginEmail(document.getElementById('loginId').value),password:document.getElementById('loginPassword').value});if(error){m.className='error';m.textContent='Login failed: '+error.message;return}await showLoggedIn(data.user)});
+async function forgotPassword(){const raw=document.getElementById('loginId').value.trim(),m=document.getElementById('loginMessage');if(!raw){m.className='error';m.textContent='Pehle Owner ka registered email likhiye.';return}if(!raw.includes('@')){m.className='error';m.textContent='Staff username par reset email nahi aa sakta. Owner ka registered email use karein.';return}m.textContent='Reset email bhej rahe hain...';const{error}=await db.auth.resetPasswordForEmail(raw,{redirectTo:window.location.origin+window.location.pathname});m.className=error?'error':'success';m.textContent=error?'Reset request failed: '+error.message:'Agar email registered hai to reset link bhej diya gaya hai. Inbox/Spam check karein.'}
+document.getElementById('resetForm').addEventListener('submit',async e=>{e.preventDefault();const p=document.getElementById('newPassword').value,c=document.getElementById('confirmPassword').value,m=document.getElementById('resetMessage');if(p!==c){m.className='error';m.textContent='Passwords match nahi karte.';return}const{error}=await db.auth.updateUser({password:p});if(error){m.className='error';m.textContent='Password update failed: '+error.message;return}m.className='success';m.textContent='Password update ho gaya. Ab login karein.';await db.auth.signOut();document.getElementById('resetPanel').classList.add('hidden');document.getElementById('loginPanel').classList.remove('hidden')});
+db.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){document.getElementById('loginPanel').classList.add('hidden');document.getElementById('appPanel').classList.add('hidden');document.getElementById('resetPanel').classList.remove('hidden')}});
+async function logout(){await db.auth.signOut();currentUser=null;currentRole=null;jobs=[];document.getElementById('appPanel').classList.add('hidden');document.getElementById('loginPanel').classList.remove('hidden');document.getElementById('logoutBtn').classList.add('hidden');document.getElementById('who').classList.add('hidden');document.getElementById('loginPassword').value=''}
+async function loadJobs(){const{data,error}=await db.from('repair_jobs').select('*').order('created_at',{ascending:false});if(error){alert('Could not load records: '+error.message);return}jobs=data||[];renderDashboard();renderRecords()}
+function renderDashboard(){const now=new Date(),key=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-'),today=jobs.filter(j=>{if(!j.created_at)return false;const d=new Date(j.created_at);return[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')===key}).length;const sum=jobs.reduce((a,j)=>a+Number(j.advance_payment||0),0);document.getElementById('total').textContent=jobs.length;document.getElementById('todayRepairs').textContent=today;document.getElementById('received').textContent=money(sum);document.getElementById('pending').textContent=jobs.filter(j=>j.repair_status==='Pending').length;document.getElementById('progress').textContent=jobs.filter(j=>j.repair_status==='In Progress').length;document.getElementById('completed').textContent=jobs.filter(j=>j.repair_status==='Completed').length;document.getElementById('delivered').textContent=jobs.filter(j=>j.repair_status==='Delivered').length;document.getElementById('due').textContent=money(jobs.reduce((a,j)=>a+due(j),0));document.getElementById('recent').innerHTML=jobs.slice(0,5).map(j=>`<tr><td>${esc(j.customer_name)}</td><td>${esc(j.mobile_model||j.device_name)}</td><td>${esc(j.repair_status)}</td><td>${money(due(j))}</td></tr>`).join('')||'<tr><td colspan="4">No records yet</td></tr>'}
+async function renderRecords(){const q=(document.getElementById('search')?.value||'').toLowerCase(),filtered=jobs.filter(j=>(!currentStatusFilter||j.repair_status===currentStatusFilter)&&[j.customer_name,j.customer_mobile,j.mobile_model,j.problem,getJobSheetNo(j)].join(' ').toLowerCase().includes(q));const fl=document.getElementById('statusFilterLabel'),cb=document.getElementById('clearStatusFilter');fl.textContent=currentStatusFilter?'Showing status: '+currentStatusFilter:'';fl.classList.toggle('hidden',!currentStatusFilter);cb.classList.toggle('hidden',!currentStatusFilter);const rows=await Promise.all(filtered.map(async j=>{const a=await photoLink(j.mobile_photo_path,'mobile-photos'),b=await photoLink(j.parts_drawing_path,'parts-drawings'),c=await photoLink(j.pattern_drawing_path,'parts-drawings');return `<tr><td><button class="linkbtn" onclick="showDetails('${j.id}')">${esc(j.customer_name)}</button></td><td>${esc(j.customer_mobile)}</td><td>${esc(j.mobile_model||j.device_name)}</td><td>${esc(j.problem)}</td><td><select onchange="changeStatus('${j.id}',this.value)">${['Pending','In Progress','Completed','Delivered','Returned Without Repair'].map(s=>`<option ${j.repair_status===s?'selected':''}>${s}</option>`).join('')}</select></td><td>${money(j.total_bill??j.final_cost)}</td><td>${money(j.advance_payment)}</td><td>${money(due(j))}</td><td>${esc(j.staff_name)}</td><td>${a} / ${b} / ${c}</td><td><button type="button" onclick="showDetails('${j.id}')">Details</button><br><button type="button" style="background:#16834a;margin-top:5px" onclick="shareWhatsAppCard('${j.id}')">WhatsApp Card</button><br><button type="button" style="margin-top:5px" onclick="shareWhatsAppText('${j.id}')">WhatsApp Text</button><br><button type="button" class="secondary" style="margin-top:5px" onclick="viewCustomerHistory('${esc(j.customer_mobile)}')">History</button>${currentRole==='owner'?`<br><button class="danger" style="margin-top:5px" onclick="deleteJob('${j.id}')">Delete</button>`:''}<br><button type="button" class="secondary" style="margin-top:5px" onclick="printReceipt('${j.id}','a4')">A4 Receipt</button><button type="button" class="secondary" style="margin-top:5px" onclick="printReceipt('${j.id}','thermal')">Small Receipt</button></td></tr>`}));document.getElementById('recordsBody').innerHTML=rows.join('')||'<tr><td colspan="11">No records found</td></tr>'}
+async function showDetails(id){const j=jobs.find(x=>String(x.id)===String(id));if(!j)return;selectedJobId=id;const[mp,pd,pt]=await Promise.all([photoLink(j.mobile_photo_path,'mobile-photos'),photoLink(j.parts_drawing_path,'parts-drawings'),photoLink(j.pattern_drawing_path,'parts-drawings')]);document.getElementById('detailsContent').innerHTML=`<div class="detail-row"><b>Customer</b>${esc(j.customer_name)}</div><div class="detail-row"><b>Mobile Number</b>${esc(j.customer_mobile)}</div><div class="detail-row"><b>Job Sheet</b>${getJobSheetNo(j)}</div><div class="detail-row"><b>Mobile Model</b>${esc(j.mobile_model||j.device_name)}</div><div class="detail-row"><b>Repair Problem</b>${esc(j.problem)}</div><div class="detail-row"><b>Status</b><span class="status-pill">${esc(j.repair_status)}</span></div><div class="detail-row"><b>Assigned Staff</b>${esc(j.staff_name)}</div><div class="detail-row"><b>Total Bill</b>${money(j.total_bill??j.final_cost)}</div><div class="detail-row"><b>Advance Paid</b>${money(j.advance_payment)}</div><div class="detail-row"><b>Remaining Due</b>${money(due(j))}</div><div class="detail-row"><b>Notes</b>${esc(j.notes||'—')}</div><div class="detail-row"><b>Mobile Photo</b>${mp}</div><div class="detail-row"><b>Parts Drawing</b>${pd}</div><div class="detail-row"><b>Pattern Drawing</b>${pt}</div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px"><button onclick="shareWhatsAppText('${j.id}')">WhatsApp Text</button><button class="secondary" onclick="viewCustomerHistory('${esc(j.customer_mobile)}')">History</button></div>`}
+function buildNewRepairMessage(j){const jobNo=getJobSheetNo(j),customer=j.customer_name||'Customer',model=j.mobile_model||j.device_name||'—',status=j.repair_status||'Pending',total=Number(j.total_bill??j.final_cost??0),paid=Number(j.advance_payment||0),balance=Math.max(0,total-paid);return ['Hello '+customer+'!','','Thank you for choosing RazaMobile.','Your mobile repair has been registered successfully.','','REPAIR DETAILS','Job Sheet No.: '+jobNo,'Mobile Model: '+model,'Problem: '+(j.problem||'—'),'Repair Status: '+status,'Estimated Total Bill: ₹'+total.toLocaleString('en-IN'),'Advance Paid: ₹'+paid.toLocaleString('en-IN'),'Remaining Balance: ₹'+balance.toLocaleString('en-IN'),'','আপনার মোবাইল মেরামতের জন্য সফলভাবে জমা নেওয়া হয়েছে।','জব শিট নম্বর: '+jobNo,'মোবাইল মডেল: '+model,'সমস্যা: '+(j.problem||'—'),'বর্তমান অবস্থা: '+status,'মোট বিল: ₹'+total.toLocaleString('en-IN'),'অগ্রিম জমা: ₹'+paid.toLocaleString('en-IN'),'বাকি টাকা: ₹'+balance.toLocaleString('en-IN'),'','Please wait for our next update.','পরবর্তী আপডেটের জন্য অপেক্ষা করুন।','','Your Trust Is Our Capital.','আপনাদের বিশ্বাসই আমাদের পুঁজি।','','RazaMobile | Islampur, Churipatti Road','Phone: 7478150393'].join('\n')}
+function customerWhatsAppUrl(j,message){let p=String(j.customer_mobile||'').replace(/\D/g,'');if(p.length===10)p='91'+p;if(p.length<11||p.length>13)throw new Error('Customer mobile number is missing or invalid. Please check the number.');return'https://wa.me/'+p+'?text='+encodeURIComponent(message)}
+function openWhatsAppForNewRepair(j){const box=document.getElementById('whatsappAfterSave');try{window.lastRazaWhatsAppUrl=customerWhatsAppUrl(j,buildNewRepairMessage(j));box.innerHTML='<div class="whatsapp-success"><strong>Repair saved successfully!</strong><br>Customer WhatsApp message is ready.<br><button type="button" style="background:#16834a;margin-top:10px" onclick="openSavedWhatsApp()">Open Customer WhatsApp</button></div>'}catch(e){box.innerHTML='<div class="error">Record saved, but WhatsApp could not open: '+esc(e.message)+'</div>'}}
+function openSavedWhatsApp(){if(window.lastRazaWhatsAppUrl)window.open(window.lastRazaWhatsAppUrl,'_blank')}
+function getCardDetails(j){const status=j.repair_status||'Pending',completed=status==='Completed',model=j.mobile_model||j.device_name||'—';return{status,completed,model,jobNo:getJobSheetNo(j),customer:j.customer_name||'Customer',lines:completed?{enTitle:'REPAIR COMPLETED',bnTitle:'মেরামত সম্পন্ন'}:{enTitle:'SUCCESSFULLY DELIVERED',bnTitle:'সফলভাবে হস্তান্তর করা হয়েছে'}}}
+function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function drawRazaCard(j){const d=getCardDetails(j),c=document.createElement('canvas');c.width=720;c.height=900;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,720,900);g.addColorStop(0,'#071b3b');g.addColorStop(.55,'#1455a0');g.addColorStop(1,'#0b766e');x.fillStyle=g;x.fillRect(0,0,720,900);x.fillStyle='#fff';roundRect(x,38,38,644,824,34);x.fill();x.textAlign='center';x.fillStyle='#102b50';x.font='bold 48px Arial';x.fillText('RazaMobile',360,112);x.fillStyle='#64748b';x.font='24px Arial';x.fillText('REPAIRING SERVICE CENTER',360,151);x.font='21px Arial';x.fillText('Islampur, Churipatti Road | 7478150393',360,185);x.fillStyle=d.completed?'#e8f7ee':'#e8f1ff';roundRect(x,82,220,556,86,18);x.fill();x.fillStyle='#1455a0';x.font='bold 30px Arial';x.fillText(d.lines.enTitle,360,256);x.font='26px Arial';x.fillText(d.lines.bnTitle,360,290);x.textAlign='left';x.fillStyle='#64748b';x.font='bold 20px Arial';x.fillText('CUSTOMER',92,365);x.fillText('JOB SHEET NO.',92,445);x.fillText('MOBILE MODEL',92,525);x.fillStyle='#172033';x.font='bold 30px Arial';x.fillText(d.customer.slice(0,28),92,405);x.fillText(d.jobNo,92,485);x.fillText(String(d.model).slice(0,30),92,565);x.textAlign='center';x.fillStyle='#102b50';x.font='bold 27px Arial';x.fillText('Thank you for choosing RazaMobile.',360,650);x.font='bold 24px Arial';x.fillText("Visit Again – We're Always Here for You!",360,752);x.fillStyle='#64748b';x.font='bold 20px Arial';x.fillText('Your Trust Is Our Capital.',360,820);return c}
+async function shareWhatsAppCard(id){const j=jobs.find(x=>String(x.id)===String(id));if(!j){alert('Repair record not found.');return}if(!['Completed','Delivered'].includes(j.repair_status)){alert('The designed thank-you card is available when status is Completed or Delivered.');return}try{const blob=await new Promise(r=>drawRazaCard(j).toBlob(r,'image/png'));if(!blob)throw new Error('Could not create card image.');const file=new File([blob],'RazaMobile-'+getJobSheetNo(j)+'.png',{type:'image/png'});if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]})))await navigator.share({files:[file],title:'RazaMobile Repair Update',text:'RazaMobile'});else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);alert('Card image downloaded. Open WhatsApp and attach this image.')}}catch(e){if(e.name!=='AbortError')alert('Could not share the card: '+e.message)}}
+function shareWhatsAppText(id){const j=jobs.find(x=>String(x.id)===String(id));if(!j){alert('Repair record not found.');return}const d=getCardDetails(j);let msg;if(j.repair_status==='Completed')msg=['Hello '+d.customer+'!','Your mobile repair is complete and ready for collection.','আপনার মোবাইলের মেরামতের কাজ সম্পূর্ণ হয়েছে। মোবাইলটি নিয়ে যাওয়ার জন্য প্রস্তুত।','Job Sheet No.: '+d.jobNo,'Mobile Model: '+d.model,'Thank you for trusting RazaMobile.','রাজামোবাইল-এর উপর বিশ্বাস রাখার জন্য ধন্যবাদ!',"Visit Again – We're Always Here for You!",'আবার আসবেন – আমরা সবসময় আপনাদের পাশে আছি!','Your Trust Is Our Capital.','আপনাদের বিশ্বাসই আমাদের পুঁজি।','RazaMobile | Islampur, Churipatti Road | 7478150393'].join('\n');else if(j.repair_status==='Delivered')msg=['Hello '+d.customer+'!','Your mobile has been successfully delivered.','আপনার মোবাইলটি সফলভাবে আপনাকে হস্তান্তর করা হয়েছে।','Job Sheet No.: '+d.jobNo,'Mobile Model: '+d.model,'Thank you for choosing RazaMobile.','রাজামোবাইল বেছে নেওয়ার জন্য ধন্যবাদ!',"Visit Again – We're Always Here for You!",'আবার আসবেন – আমরা সবসময় আপনাদের পাশে আছি!','Your Trust Is Our Capital.','আপনাদের বিশ্বাসই আমাদের পুঁজি।','RazaMobile | Islampur, Churipatti Road | 7478150393'].join('\n');else msg=buildNewRepairMessage(j);try{window.open(customerWhatsAppUrl(j,msg),'_blank')}catch(e){alert(e.message)}}
+function printReceipt(id,format){const j=jobs.find(x=>String(x.id)===String(id));if(!j){alert('Repair record not found.');return}const total=Number(j.total_bill??j.final_cost??0),paid=Number(j.advance_payment||0),bal=Math.max(0,total-paid),date=j.created_at?new Date(j.created_at).toLocaleString('en-IN'):'—',safe=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),thermal=format==='thermal',w=window.open('','_blank');if(!w){alert('Please allow pop-ups to print.');return}w.document.write(`<!doctype html><html><head><title>RazaMobile Receipt</title><style>body{font-family:Arial;padding:12px;width:${thermal?'80mm':'auto'}}.center{text-align:center}.row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #aaa}@media print{button{display:none}}</style></head><body><div class="center"><h2>RazaMobile</h2>Repairing Service Center<br>Islampur, Churipatti Road<br>7478150393<hr><b>REPAIR RECEIPT</b></div><p>Job Sheet: ${getJobSheetNo(j)}</p><p>Date: ${safe(date)}</p><p>Customer: ${safe(j.customer_name)}</p><p>Mobile: ${safe(j.customer_mobile)}</p><p>Model: ${safe(j.mobile_model||j.device_name)}</p><p>Problem: ${safe(j.problem)}</p><p>Status: ${safe(j.repair_status)}</p><p>Staff: ${safe(j.staff_name)}</p><hr><div class="row"><span>Total Bill</span><b>${money(total)}</b></div><div class="row"><span>Advance Paid</span><b>${money(paid)}</b></div><div class="row"><span>Balance Due</span><b>${money(bal)}</b></div><p class="center"><b>Thank you for choosing RazaMobile!</b></p><button onclick="window.print()">Print Receipt</button></body></html>`);w.document.close()}
+function closeHistory(){document.getElementById('historyPanel').classList.add('hidden')}
+function viewCustomerHistory(phone){const matches=jobs.filter(j=>String(j.customer_mobile||'').replace(/\D/g,'')===String(phone||'').replace(/\D/g,'')),panel=document.getElementById('historyPanel');if(!matches.length){alert('No repair history found for this mobile number.');return}document.getElementById('historyHeading').textContent='Repair History — '+(matches[0].customer_name||'Customer')+' ('+phone+')';document.getElementById('historyContent').innerHTML='<p><strong>Total visits:</strong> '+matches.length+'</p>'+matches.map((j,i)=>`<div style="border:1px solid #ddd;border-radius:10px;padding:12px;margin:10px 0"><strong>Repair #${matches.length-i}</strong> — ${j.created_at?new Date(j.created_at).toLocaleString():'Date not available'}<br><b>Model:</b> ${esc(j.mobile_model||j.device_name||'-')}<br><b>Problem:</b> ${esc(j.problem||'-')}<br><b>Status:</b> ${esc(j.repair_status||'-')}<br><b>Bill:</b> ${money(j.total_bill??j.final_cost)} | <b>Paid:</b> ${money(j.advance_payment)} | <b>Due:</b> ${money(due(j))}<br><b>Staff:</b> ${esc(j.staff_name||'-')}</div>`).join('');panel.classList.remove('hidden');panel.scrollIntoView({behavior:'smooth',block:'start'})}
+document.getElementById('repairForm').addEventListener('submit',async e=>{e.preventDefault();const bill=Number(document.getElementById('bill').value||0),advance=Number(document.getElementById('advance').value||0),msg=document.getElementById('formMessage'),btn=document.getElementById('saveBtn');document.getElementById('whatsappAfterSave').innerHTML='';if(advance>bill){msg.className='error';msg.textContent='Advance cannot be greater than bill.';return}try{btn.disabled=true;msg.textContent='Uploading photos and saving record...';const mp=await uploadRepairImage(document.getElementById('mobilePhoto').files?.[0]||null,'mobile-photos'),pp=await uploadRepairImage(document.getElementById('partsDrawing').files?.[0]||null,'parts-drawings'),pf=await patternDrawingFile(),pt=await uploadRepairImage(pf,'parts-drawings'),model=document.getElementById('model').value.trim(),row={customer_name:document.getElementById('name').value.trim(),customer_mobile:document.getElementById('mobile').value.trim(),mobile_model:model,device_name:model,problem:document.getElementById('problem').value.trim(),repair_status:document.getElementById('status').value,staff_name:document.getElementById('staff').value,total_bill:bill,final_cost:bill,estimated_cost:bill,advance_payment:advance,notes:document.getElementById('notes').value,mobile_photo_path:mp,parts_drawing_path:pp,pattern_drawing_path:pt}, {data:saved,error}=await db.from('repair_jobs').insert(row).select('*').single();if(error)throw error;msg.className='success';msg.textContent='Record and photos saved successfully!';e.target.reset();document.getElementById('bill').value=0;document.getElementById('advance').value=0;['mobilePhotoPreview','partsDrawingPreview'].forEach(id=>{const el=document.getElementById(id);el.removeAttribute('src');el.style.display='none'});patternPoints=[];drawPattern();document.getElementById('patternStatus').textContent='Drawing cleared.';await loadJobs();openWhatsAppForNewRepair(saved);showPage('add',document.getElementById('navAdd'))}catch(err){msg.className='error';msg.textContent='Save/upload failed: '+(err.message||String(err))}finally{btn.disabled=false}});
+async function changeStatus(id,status){const{error}=await db.from('repair_jobs').update({repair_status:status}).eq('id',id);if(error){alert('Status update failed: '+error.message);await loadJobs();return}await loadJobs();if(selectedJobId===id)showDetails(id)}
+async function deleteJob(id){if(currentRole!=='owner')return;if(!confirm('Delete this repair record?'))return;const{error}=await db.from('repair_jobs').delete().eq('id',id);if(error){alert('Delete failed: '+error.message);return}selectedJobId=null;document.getElementById('detailsContent').innerHTML='';await loadJobs()}
+(async function boot(){const{data:{session},error}=await db.auth.getSession();if(error){console.error(error);return}if(session){if(window.location.hash.includes('type=recovery'))return;await showLoggedIn(session.user)}})();
 </script>
-
-<script>
-if('serviceWorker' in navigator){
- window.addEventListener('load',function(){
-  navigator.serviceWorker.register('./sw.js').catch(function(error){
-   console.log('Service Worker Error:',error);
-  });
- });
-}
-</script>
-
-</body>
-</html>
+<script>if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(e=>console.log('Service Worker Error:',e)))}</script>
+</body></html>
