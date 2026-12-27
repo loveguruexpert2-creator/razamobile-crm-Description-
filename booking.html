@@ -5,9 +5,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0756a8">
-<title>RazaMobile | Mobile Repairing Service</title>
+<title>RazaMobile | Pickup & Drop Mobile Repair</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
@@ -89,179 +88,179 @@ footer p{font-size:13px;color:#afc5dc;margin:6px}
 footer a{color:#fff;text-decoration:underline}
 .whatsapp{position:fixed;right:20px;bottom:20px;background:#20bd63;color:white;padding:14px 19px;border-radius:40px;font-weight:bold;box-shadow:0 6px 20px #0003;z-index:30}
 @media(max-width:800px){
- header{padding:0 5%;height:66px}
- nav{gap:12px}nav a:not(.navbtn){display:none}
- .hero{grid-template-columns:1fr;padding:48px 6%;gap:28px}
- .hero-art{min-height:300px}
- .services,.review-grid{grid-template-columns:1fr 1fr}
- .about{grid-template-columns:1fr}
- .booking-wrap{grid-template-columns:1fr}
- section{padding:55px 6%}
+header{padding:0 5%;height:66px}
+nav{gap:12px}nav a:not(.navbtn){display:none}
+.hero{grid-template-columns:1fr;padding:48px 6%;gap:28px}
+.hero-art{min-height:300px}
+.services,.review-grid{grid-template-columns:1fr 1fr}
+.about{grid-template-columns:1fr}
+.booking-wrap{grid-template-columns:1fr}
+section{padding:55px 6%}
 }
 @media(max-width:520px){
- .logo{font-size:21px}.navbtn{padding:10px 13px;font-size:12px}
- .hero h1{font-size:40px}
- .services,.review-grid,.steps{grid-template-columns:1fr}
- .form-card{padding:21px 16px}
- .form-grid{grid-template-columns:1fr}
- .field.full{grid-column:auto}
- .booking-info h2{font-size:31px}
- .section-head h2,.about h2{font-size:29px}
- .tool.one{left:10px}.tool.two{right:8px}
+.logo{font-size:21px}.navbtn{padding:10px 13px;font-size:12px}
+.hero h1{font-size:40px}
+.services,.review-grid,.steps{grid-template-columns:1fr}
+.form-card{padding:21px 16px}
+.form-grid{grid-template-columns:1fr}
+.field.full{grid-column:auto}
+.booking-info h2{font-size:31px}
+.section-head h2,.about h2{font-size:29px}
+.tool.one{left:10px}.tool.two{right:8px}
 }
 </style>
 </head>
-
 <body>
+
 <header>
- <a href="#" class="logo">Raza<span>Mobile</span></a>
- <nav>
-  <a href="#home">Home</a>
-  <a href="#services">Services</a>
-  <a href="#about">About</a>
-  <a href="#booking" class="navbtn">Book Now</a>
- </nav>
+<a href="#" class="logo">Raza<span>Mobile</span></a>
+<nav>
+<a href="#home">Home</a>
+<a href="#services">Services</a>
+<a href="#about">About</a>
+<a href="#booking" class="navbtn">Book Pickup</a>
+</nav>
 </header>
 
 <main>
 <section class="hero" id="home">
- <div>
-  <span class="tag">YOUR TRUSTED REPAIRING PARTNER</span>
-  <h1>Expert Mobile Repairing <span>At Your Convenience.</span></h1>
-  <p>Fast, reliable and affordable mobile repairing service in Islampur. Book a home visit, pickup & drop, or visit our shop.</p>
-  <div class="hero-buttons">
-   <a href="#booking" class="btn">Book a Service →</a>
-   <a href="https://wa.me/917478150393" class="btn-light">WhatsApp Us</a>
-  </div>
- </div>
- <div class="hero-art">
-  <div class="tool one">🔧 Expert Repair</div>
-  <div class="phone"><div class="screen">📱</div><small>RAZAMOBILE</small></div>
-  <div class="tool two">✓ Trusted Service</div>
- </div>
+<div>
+<span class="tag">PICKUP & DROP MOBILE REPAIR SERVICE</span>
+<h1>Mobile Repairing <span>Made Easy.</span></h1>
+<p>Need your mobile repaired? Book a Pickup & Drop request with RazaMobile in Islampur. We will contact you to confirm the service details.</p>
+<div class="hero-buttons">
+<a href="#booking" class="btn">Book a Pickup →</a>
+<a href="https://wa.me/917478150393" class="btn-light">WhatsApp Us</a>
+</div>
+</div>
+<div class="hero-art">
+<div class="tool one">🚚 Pickup & Drop</div>
+<div class="phone"><div class="screen">📱</div><small>RAZAMOBILE</small></div>
+<div class="tool two">✓ Expert Repair</div>
+</div>
 </section>
 
 <section id="services">
- <div class="section-head">
-  <small>WHAT WE DO</small>
-  <h2>Our Repairing Services</h2>
-  <p>Professional solutions for your mobile phone problems.</p>
- </div>
- <div class="services">
-  <div class="service"><div class="ico">📱</div><h3>Mobile Repairing</h3><p>Display, battery, charging and other mobile repairing solutions.</p></div>
-  <div class="service"><div class="ico">🔬</div><h3>Chip Level Repair</h3><p>Advanced hardware and IC-level repairing support.</p></div>
-  <div class="service"><div class="ico">🏠</div><h3>Home Visit</h3><p>Book a service request from your home in our service area.</p></div>
-  <div class="service"><div class="ico">🚚</div><h3>Pickup & Drop</h3><p>Request pickup and return delivery for your device.</p></div>
-  <div class="service"><div class="ico">🔋</div><h3>Battery & Charging</h3><p>Battery, charging port and power-related repairs.</p></div>
-  <div class="service"><div class="ico">🛠️</div><h3>Software Service</h3><p>Software troubleshooting and supported phone services.</p></div>
- </div>
+<div class="section-head">
+<small>WHAT WE DO</small>
+<h2>Our Repairing Services</h2>
+<p>Convenient mobile repair support for your device.</p>
+</div>
+<div class="services">
+<div class="service"><div class="ico">🚚</div><h3>Pickup & Drop</h3><p>Request device pickup and return delivery after repair confirmation.</p></div>
+<div class="service"><div class="ico">🏠</div><h3>Home Visit</h3><p>Request a home visit for suitable mobile service requirements.</p></div>
+<div class="service"><div class="ico">🏪</div><h3>Shop Visit</h3><p>Visit RazaMobile Repairing Service Center in Islampur.</p></div>
+<div class="service"><div class="ico">🔬</div><h3>Chip Level Repair</h3><p>Advanced hardware and IC-level repairing support.</p></div>
+<div class="service"><div class="ico">🔋</div><h3>Battery & Charging</h3><p>Battery, charging port and power-related repair solutions.</p></div>
+<div class="service"><div class="ico">🛠️</div><h3>Software Service</h3><p>Software troubleshooting and supported phone services.</p></div>
+</div>
 </section>
 
 <section class="about" id="about">
- <div class="about-art">
-  <div><strong>RazaMobile</strong><span>Repairing Service Center</span><p>Quality • Trust • Customer Care</p></div>
- </div>
- <div>
-  <small style="color:#0756a8;font-weight:bold">ABOUT RAZAMOBILE</small>
-  <h2>Your Phone Deserves Expert Care</h2>
-  <p>RazaMobile is a mobile repairing service center in Islampur, focused on dependable repair solutions and customer satisfaction.</p>
-  <p>From common mobile issues to advanced hardware work, our goal is to provide helpful service with clear communication.</p>
-  <div class="check">✓ Customer-focused service</div>
-  <div class="check">✓ Repairing support for multiple models</div>
-  <div class="check">✓ Convenient booking options</div>
- </div>
+<div class="about-art">
+<div><strong>RazaMobile</strong><span>Repairing Service Center</span><p>Quality • Trust • Customer Care</p></div>
+</div>
+<div>
+<small style="color:#0756a8;font-weight:bold">ABOUT RAZAMOBILE</small>
+<h2>Your Phone Deserves Expert Care</h2>
+<p>RazaMobile is a mobile repairing service center in Islampur, focused on dependable repair solutions and customer satisfaction.</p>
+<p>From common mobile issues to advanced hardware work, our goal is to provide helpful service with clear communication.</p>
+<div class="check">✓ Customer-focused service</div>
+<div class="check">✓ Repairing support for multiple models</div>
+<div class="check">✓ Convenient Pickup & Drop booking</div>
+</div>
 </section>
 
 <section>
- <div class="section-head">
-  <small>SIMPLE PROCESS</small>
-  <h2>How It Works</h2>
-  <p>Getting your mobile service started is easy.</p>
- </div>
- <div class="steps">
-  <div class="step"><b>1</b><h3>Book Your Service</h3><p>Fill in your details and describe the problem.</p></div>
-  <div class="step"><b>2</b><h3>We Contact You</h3><p>Our team will contact you to confirm the request.</p></div>
-  <div class="step"><b>3</b><h3>Get Your Service</h3><p>Choose the confirmed service arrangement and get help.</p></div>
- </div>
+<div class="section-head">
+<small>SIMPLE PROCESS</small>
+<h2>How Pickup & Drop Works</h2>
+<p>Three simple steps to request your mobile repair.</p>
+</div>
+<div class="steps">
+<div class="step"><b>1</b><h3>Book a Pickup</h3><p>Submit your contact details and mobile problem.</p></div>
+<div class="step"><b>2</b><h3>We Contact You</h3><p>Our team will contact you to confirm availability and arrangements.</p></div>
+<div class="step"><b>3</b><h3>Repair & Return</h3><p>After confirmation, we arrange the agreed service and return process.</p></div>
+</div>
 </section>
 
 <section class="reviews">
- <div class="section-head">
-  <small>WHY RAZAMOBILE</small>
-  <h2>Customer First, Always</h2>
-  <p>We believe trust is built through honest communication and responsible service.</p>
- </div>
- <div class="review-grid">
-  <div class="review"><div class="stars">★★★★★</div><p>We value every customer and every device entrusted to us.</p><strong>Customer Care</strong></div>
-  <div class="review"><div class="stars">★★★★★</div><p>We aim to provide reliable solutions and clear service updates.</p><strong>Reliable Support</strong></div>
-  <div class="review"><div class="stars">★★★★★</div><p>Your trust inspires us to keep improving our service.</p><strong>Our Commitment</strong></div>
- </div>
+<div class="section-head">
+<small>WHY RAZAMOBILE</small>
+<h2>Customer First, Always</h2>
+<p>We believe trust is built through honest communication and responsible service.</p>
+</div>
+<div class="review-grid">
+<div class="review"><div class="stars">★★★★★</div><p>We value every customer and every device entrusted to us.</p><strong>Customer Care</strong></div>
+<div class="review"><div class="stars">★★★★★</div><p>We aim to provide reliable solutions and clear service updates.</p><strong>Reliable Support</strong></div>
+<div class="review"><div class="stars">★★★★★</div><p>Your trust inspires us to keep improving our service.</p><strong>Our Commitment</strong></div>
+</div>
 </section>
 
 <section class="booking-area" id="booking">
- <div class="booking-wrap">
-  <div class="booking-info">
-   <span class="tag">ONLINE BOOKING</span>
-   <h2>Need Mobile Repairing?</h2>
-   <p>Send your booking request. Our team will contact you to discuss the service and confirm availability.</p>
-   <p>📍 Islampur, Churipatti Road, West Bengal</p>
-   <p class="contact">📞 7478150393</p>
-   <p>WhatsApp us for assistance.</p>
-  </div>
+<div class="booking-wrap">
+<div class="booking-info">
+<span class="tag">ONLINE PICKUP BOOKING</span>
+<h2>Book Your Mobile Pickup Today!</h2>
+<p>Tell us about your mobile problem. Submit a request and our team will contact you to confirm pickup availability and details.</p>
+<p>📍 Islampur, Churipatti Road, West Bengal</p>
+<p class="contact">📞 7478150393</p>
+<p>Need help? Contact us on WhatsApp.</p>
+</div>
 
-  <div class="form-card">
-   <h2>Book Your Service</h2>
-   <p>Fill out the form below to submit your request.</p>
-   <form id="bookingForm">
-    <div class="form-grid">
-     <div class="field">
-      <label for="customer_name">Customer Name *</label>
-      <input id="customer_name" name="customer_name" required placeholder="Your full name">
-     </div>
-     <div class="field">
-      <label for="customer_mobile">Mobile Number *</label>
-      <input id="customer_mobile" name="customer_mobile" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required placeholder="10 digit number">
-     </div>
-     <div class="field">
-      <label for="mobile_model">Mobile Model *</label>
-      <input id="mobile_model" name="mobile_model" required placeholder="e.g. Samsung A15">
-     </div>
-     <div class="field">
-      <label for="service_type">Service Type *</label>
-      <select id="service_type" name="service_type" required>
-       <option value="">Select service</option>
-       <option>Home Visit</option>
-       <option>Pickup & Drop</option>
-       <option>Shop Visit</option>
-      </select>
-     </div>
-     <div class="field full">
-      <label for="problem">Repair Problem *</label>
-      <textarea id="problem" name="problem" required placeholder="Describe your mobile problem"></textarea>
-     </div>
-     <div class="field full">
-      <label for="address">Address *</label>
-      <textarea id="address" name="address" required placeholder="Your complete address / area"></textarea>
-     </div>
-     <div class="field full">
-      <label for="notes">Additional Notes (Optional)</label>
-      <textarea id="notes" name="notes" placeholder="Any other details"></textarea>
-     </div>
-    </div>
-    <button class="submit" id="submitBtn" type="submit">Submit Booking Request →</button>
-    <div id="message" role="status" aria-live="polite"></div>
-   </form>
-  </div>
- </div>
+<div class="form-card">
+<h2>Book Your Pickup & Drop</h2>
+<p>Enter your details to request a service.</p>
+<form id="bookingForm">
+<div class="form-grid">
+<div class="field">
+<label for="customer_name">Customer Name *</label>
+<input id="customer_name" required placeholder="Your full name">
+</div>
+<div class="field">
+<label for="customer_mobile">Mobile Number *</label>
+<input id="customer_mobile" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required placeholder="10 digit number">
+</div>
+<div class="field">
+<label for="mobile_model">Mobile Model *</label>
+<input id="mobile_model" required placeholder="e.g. Samsung A15">
+</div>
+<div class="field">
+<label for="service_type">Service Type *</label>
+<select id="service_type" required>
+<option value="">Select service</option>
+<option>Pickup & Drop</option>
+<option>Home Visit</option>
+<option>Shop Visit</option>
+</select>
+</div>
+<div class="field full">
+<label for="problem">Repair Problem *</label>
+<textarea id="problem" required placeholder="Describe your mobile problem"></textarea>
+</div>
+<div class="field full">
+<label for="address">Pickup / Contact Address *</label>
+<textarea id="address" required placeholder="Enter your complete address and area"></textarea>
+</div>
+<div class="field full">
+<label for="notes">Additional Notes (Optional)</label>
+<textarea id="notes" placeholder="Any other details"></textarea>
+</div>
+</div>
+<button class="submit" id="submitBtn" type="submit">Confirm Pickup Request →</button>
+<div id="message" role="status" aria-live="polite"></div>
+</form>
+</div>
+</div>
 </section>
 </main>
 
 <footer>
- <div class="logo">Raza<span>Mobile</span></div>
- <p>Repairing Service Center | Islampur, West Bengal</p>
- <p>📞 7478150393</p>
- <p>© <span id="year"></span> RazaMobile. All Rights Reserved.</p>
- <p><a href="https://wa.me/917478150393">Contact us on WhatsApp</a></p>
+<div class="logo">Raza<span>Mobile</span></div>
+<p>Repairing Service Center | Islampur, West Bengal</p>
+<p>📞 7478150393</p>
+<p>© <span id="year"></span> RazaMobile. All Rights Reserved.</p>
+<p><a href="https://wa.me/917478150393">Contact us on WhatsApp</a></p>
 </footer>
 
 <a class="whatsapp" href="https://wa.me/917478150393" target="_blank" rel="noopener">WhatsApp</a>
@@ -278,44 +277,44 @@ const submitBtn = document.getElementById("submitBtn");
 const message = document.getElementById("message");
 
 form.addEventListener("submit", async function(event) {
- event.preventDefault();
- message.textContent = "";
- message.style.color = "#b42318";
+event.preventDefault();
+message.textContent = "";
+message.style.color = "#b42318";
 
- const mobile = document.getElementById("customer_mobile").value.trim();
- if (!/^[0-9]{10}$/.test(mobile)) {
-  message.textContent = "Please enter a valid 10-digit mobile number.";
-  return;
- }
+const mobile = document.getElementById("customer_mobile").value.trim();
+if (!/^[0-9]{10}$/.test(mobile)) {
+message.textContent = "Please enter a valid 10-digit mobile number.";
+return;
+}
 
- const booking = {
-  customer_name: document.getElementById("customer_name").value.trim(),
-  customer_mobile: mobile,
-  mobile_model: document.getElementById("mobile_model").value.trim(),
-  service_type: document.getElementById("service_type").value,
-  problem: document.getElementById("problem").value.trim(),
-  address: document.getElementById("address").value.trim(),
-  notes: document.getElementById("notes").value.trim()
- };
+const booking = {
+customer_name: document.getElementById("customer_name").value.trim(),
+customer_mobile: mobile,
+mobile_model: document.getElementById("mobile_model").value.trim(),
+service_type: document.getElementById("service_type").value,
+problem: document.getElementById("problem").value.trim(),
+address: document.getElementById("address").value.trim(),
+notes: document.getElementById("notes").value.trim()
+};
 
- submitBtn.disabled = true;
- submitBtn.textContent = "Submitting...";
+submitBtn.disabled = true;
+submitBtn.textContent = "Submitting...";
 
- try {
-  const { error } = await db.from("doorstep_bookings").insert([booking]);
-  if (error) throw error;
+try {
+const { error } = await db.from("doorstep_bookings").insert([booking]);
+if (error) throw error;
 
-  message.style.color = "#138044";
-  message.textContent = "✓ Booking submitted successfully! RazaMobile will contact you soon.";
-  form.reset();
- } catch (error) {
-  console.error("Booking error:", error);
-  message.style.color = "#b42318";
-  message.textContent = "Booking could not be submitted. Please try again or contact us on WhatsApp.";
- } finally {
-  submitBtn.disabled = false;
-  submitBtn.textContent = "Submit Booking Request →";
- }
+message.style.color = "#138044";
+message.textContent = "✓ Pickup request submitted successfully! RazaMobile will contact you soon.";
+form.reset();
+} catch (error) {
+console.error("Booking error:", error);
+message.style.color = "#b42318";
+message.textContent = "Request could not be submitted. Please try again or contact us on WhatsApp.";
+} finally {
+submitBtn.disabled = false;
+submitBtn.textContent = "Confirm Pickup Request →";
+}
 });
 </script>
 </body>
