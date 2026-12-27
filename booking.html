@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0756a8">
+<title>RazaMobile Doorstep Booking</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#eaf3ff,#f7faff);color:#172033;padding:22px}
+.wrap{max-width:560px;margin:20px auto;background:#fff;padding:25px;border-radius:18px;box-shadow:0 10px 35px #17365d18}
+h1{margin:0 0 6px;color:#0756a8;font-size:26px}p{color:#637083;margin:0 0 20px}
+label{display:block;font-weight:600;margin:14px 0 6px}input,select,textarea{width:100%;padding:13px;border:1px solid #ccd6e2;border-radius:10px;font-size:16px;background:#fff}
+textarea{min-height:85px;resize:vertical}button{width:100%;border:0;border-radius:11px;padding:15px;margin-top:20px;background:#0756a8;color:#fff;font-weight:700;font-size:17px;cursor:pointer}
+#msg{margin-top:15px;padding:12px;border-radius:9px;display:none;line-height:1.4}.ok{display:block!important;background:#e8f8ed;color:#176b32}.err{display:block!important;background:#fff0f0;color:#a21b1b}
+.small{font-size:13px;color:#718096;margin-top:15px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>RazaMobile Doorstep Service</h1>
+<p>Book a mobile repair service in Islampur.</p>
+<form id="bookingForm">
+<label>Customer Name *</label><input name="customer_name" required maxlength="100" placeholder="Enter your name">
+<label>Mobile Number *</label><input name="customer_mobile" required inputmode="tel" pattern="[0-9+ -]{10,16}" placeholder="Your contact number">
+<label>Mobile Model *</label><input name="mobile_model" required placeholder="e.g. Samsung A15">
+<label>Service Type *</label><select name="service_type" required><option value="">Choose service</option><option>Home Visit</option><option>Pickup & Drop</option><option>Shop Visit</option></select>
+<label>Repair Problem *</label><textarea name="problem" required placeholder="Tell us the problem"></textarea>
+<label>Address (required for Home Visit / Pickup & Drop)</label><textarea name="address" placeholder="Full address / area"></textarea>
+<label>Additional Notes</label><textarea name="notes" placeholder="Any other details (optional)"></textarea>
+<button id="submitBtn" type="submit">Submit Booking</button>
+<div id="msg"></div>
+</form>
+<div class="small">RazaMobile Repairing Service Center · Islampur</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://acwbjfmiccdbnlynkmzm.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_P2xxqCj29JspjcLrnJ17_Q_ll0c8ElB";
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const form = document.getElementById("bookingForm");
+const msg = document.getElementById("msg");
+const btn = document.getElementById("submitBtn");
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(form).entries());
+  if ((data.service_type === "Home Visit" || data.service_type === "Pickup & Drop") && !data.address.trim()) {
+    msg.className = "err"; msg.textContent = "Please enter your address for this service."; return;
+  }
+  btn.disabled = true; btn.textContent = "Submitting...";
+  msg.className = ""; msg.style.display = "none";
+  const { error } = await db.from("doorstep_bookings").insert([{
+    customer_name: data.customer_name.trim(),
+    customer_mobile: data.customer_mobile.trim(),
+    mobile_model: data.mobile_model.trim(),
+    service_type: data.service_type,
+    problem: data.problem.trim(),
+    address: data.address.trim() || null,
+    notes: data.notes.trim() || null,
+    status: "New"
+  }]);
+  btn.disabled = false; btn.textContent = "Submit Booking";
+  if (error) {
+    msg.className = "err";
+    msg.textContent = "Booking could not be submitted. Please try again or contact RazaMobile. (" + error.message + ")";
+  } else {
+    msg.className = "ok";
+    msg.textContent = "Thank you! Your booking has been received. RazaMobile will contact you soon.";
+    form.reset();
+  }
+});
+</script>
+</body>
+</html>
