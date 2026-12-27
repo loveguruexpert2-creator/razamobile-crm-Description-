@@ -1,72 +1,321 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0756a8">
-<title>RazaMobile Doorstep Booking</title>
+<title>RazaMobile | Mobile Repairing Service</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#eaf3ff,#f7faff);color:#172033;padding:22px}
-.wrap{max-width:560px;margin:20px auto;background:#fff;padding:25px;border-radius:18px;box-shadow:0 10px 35px #17365d18}
-h1{margin:0 0 6px;color:#0756a8;font-size:26px}p{color:#637083;margin:0 0 20px}
-label{display:block;font-weight:600;margin:14px 0 6px}input,select,textarea{width:100%;padding:13px;border:1px solid #ccd6e2;border-radius:10px;font-size:16px;background:#fff}
-textarea{min-height:85px;resize:vertical}button{width:100%;border:0;border-radius:11px;padding:15px;margin-top:20px;background:#0756a8;color:#fff;font-weight:700;font-size:17px;cursor:pointer}
-#msg{margin-top:15px;padding:12px;border-radius:9px;display:none;line-height:1.4}.ok{display:block!important;background:#e8f8ed;color:#176b32}.err{display:block!important;background:#fff0f0;color:#a21b1b}
-.small{font-size:13px;color:#718096;margin-top:15px;text-align:center}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Arial,sans-serif;color:#172b46;background:#fff;line-height:1.6}
+:root{--blue:#0756a8;--dark:#073568;--light:#edf6ff;--orange:#ff9d35}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer}
+header{height:76px;display:flex;align-items:center;justify-content:space-between;padding:0 7%;background:#fff;box-shadow:0 3px 20px #092d5012;position:sticky;top:0;z-index:20}
+.logo{font-size:25px;font-weight:900;color:var(--blue)}
+.logo span{color:var(--orange)}
+nav{display:flex;gap:27px;align-items:center;font-size:14px;font-weight:700}
+nav a:hover{color:var(--blue)}
+.navbtn,.btn{background:var(--blue);color:white;padding:12px 22px;border-radius:9px;font-weight:bold;display:inline-block;border:0}
+.navbtn:hover,.btn:hover{background:var(--dark)}
+.hero{padding:65px 7%;background:linear-gradient(120deg,#eaf5ff,#fff 65%);display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:40px;min-height:540px}
+.tag{display:inline-block;background:#dceeff;color:var(--blue);padding:7px 14px;border-radius:30px;font-weight:bold;font-size:13px}
+.hero h1{font-size:clamp(38px,5vw,60px);line-height:1.12;color:#092f5e;margin:20px 0}
+.hero h1 span{color:#0876d1}
+.hero p{font-size:17px;color:#60738a;max-width:520px;margin-bottom:25px}
+.hero-buttons{display:flex;gap:13px;flex-wrap:wrap}
+.btn-light{background:white;color:var(--blue);border:1px solid #c9e0f7;padding:12px 22px;border-radius:9px;font-weight:bold}
+.hero-art{min-height:350px;border-radius:28px;background:linear-gradient(145deg,#0756a8,#0c8cdd);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;box-shadow:0 20px 50px #0756a833}
+.hero-art:before,.hero-art:after{content:"";position:absolute;border:1px solid #ffffff30;border-radius:50%;width:310px;height:310px}
+.hero-art:after{width:430px;height:430px}
+.phone{width:155px;height:275px;background:#071c38;border:8px solid #d9eaff;border-radius:27px;z-index:2;box-shadow:0 20px 35px #001b3d66;display:flex;align-items:center;justify-content:center;flex-direction:column;color:white}
+.phone .screen{font-size:57px}
+.phone small{font-size:12px;color:#bfe3ff}
+.tool{position:absolute;background:white;color:var(--blue);padding:13px 17px;border-radius:13px;font-weight:bold;box-shadow:0 10px 25px #001b3d30;z-index:3}
+.tool.one{top:48px;left:20px}.tool.two{bottom:45px;right:18px}
+section{padding:70px 7%}
+.section-head{text-align:center;max-width:650px;margin:0 auto 38px}
+.section-head small{color:var(--blue);font-weight:bold;text-transform:uppercase;letter-spacing:2px}
+.section-head h2{font-size:34px;color:#092f5e;margin:8px 0}
+.section-head p{color:#718198}
+.services{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.service{padding:28px;background:#fff;border:1px solid #e5eef7;border-radius:17px;box-shadow:0 8px 25px #092d5009}
+.service .ico{font-size:35px;margin-bottom:12px}
+.service h3{color:#0a376a;margin-bottom:8px}
+.service p{color:#718198;font-size:14px}
+.about{background:#f2f8ff;display:grid;grid-template-columns:1fr 1fr;gap:45px;align-items:center}
+.about-art{background:linear-gradient(140deg,#0a4d91,#0a8bd3);padding:35px;border-radius:22px;color:white;min-height:270px;display:flex;align-items:center;justify-content:center;text-align:center}
+.about-art strong{font-size:35px;display:block}
+.about h2{font-size:34px;color:#092f5e;margin:10px 0}
+.about p{color:#667b92;margin:12px 0}
+.check{color:var(--blue);font-weight:bold;margin-top:10px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;text-align:center}
+.step{padding:25px}
+.step b{width:55px;height:55px;display:inline-flex;align-items:center;justify-content:center;background:#e3f2ff;color:var(--blue);font-size:22px;border-radius:50%;margin-bottom:12px}
+.step h3{color:#0a376a}
+.step p{color:#718198;font-size:14px}
+.reviews{background:#f3f8fd}
+.review-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.review{background:white;padding:25px;border-radius:15px;border:1px solid #e5eef7}
+.stars{color:#f3a12c;letter-spacing:3px}
+.review p{color:#63758b;margin:12px 0}
+.review strong{color:#123d70}
+.booking-area{background:linear-gradient(135deg,#073568,#0879c8);padding:75px 7%}
+.booking-wrap{max-width:1120px;margin:auto;display:grid;grid-template-columns:.8fr 1.2fr;gap:35px;align-items:start}
+.booking-info{color:white;padding:25px 0}
+.booking-info h2{font-size:37px;line-height:1.2;margin:15px 0}
+.booking-info p{color:#d7eaff;margin:15px 0}
+.booking-info .contact{margin-top:25px;font-weight:bold}
+.form-card{background:white;border-radius:20px;padding:30px;box-shadow:0 20px 45px #001a3a40}
+.form-card h2{font-size:26px;color:#092f5e}
+.form-card>p{color:#718198;font-size:14px;margin-bottom:20px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+label{font-size:13px;font-weight:bold;color:#294765}
+input,select,textarea{width:100%;padding:13px;border:1px solid #d6e2ee;border-radius:9px;font:inherit;font-size:14px;background:#fbfdff;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#1684d7;box-shadow:0 0 0 3px #1684d71a}
+textarea{min-height:85px;resize:vertical}
+.submit{width:100%;padding:15px;background:var(--blue);color:white;border:0;border-radius:9px;font-size:16px;font-weight:bold;margin-top:18px}
+.submit:disabled{opacity:.6;cursor:wait}
+#message{margin-top:14px;font-size:14px;font-weight:bold}
+footer{background:#061f3d;color:#d6e8fa;padding:38px 7%;text-align:center}
+footer .logo{color:white;margin-bottom:8px}
+footer p{font-size:13px;color:#afc5dc;margin:6px}
+footer a{color:#fff;text-decoration:underline}
+.whatsapp{position:fixed;right:20px;bottom:20px;background:#20bd63;color:white;padding:14px 19px;border-radius:40px;font-weight:bold;box-shadow:0 6px 20px #0003;z-index:30}
+@media(max-width:800px){
+ header{padding:0 5%;height:66px}
+ nav{gap:12px}nav a:not(.navbtn){display:none}
+ .hero{grid-template-columns:1fr;padding:48px 6%;gap:28px}
+ .hero-art{min-height:300px}
+ .services,.review-grid{grid-template-columns:1fr 1fr}
+ .about{grid-template-columns:1fr}
+ .booking-wrap{grid-template-columns:1fr}
+ section{padding:55px 6%}
+}
+@media(max-width:520px){
+ .logo{font-size:21px}.navbtn{padding:10px 13px;font-size:12px}
+ .hero h1{font-size:40px}
+ .services,.review-grid,.steps{grid-template-columns:1fr}
+ .form-card{padding:21px 16px}
+ .form-grid{grid-template-columns:1fr}
+ .field.full{grid-column:auto}
+ .booking-info h2{font-size:31px}
+ .section-head h2,.about h2{font-size:29px}
+ .tool.one{left:10px}.tool.two{right:8px}
+}
 </style>
 </head>
+
 <body>
-<div class="wrap">
-<h1>RazaMobile Doorstep Service</h1>
-<p>Book a mobile repair service in Islampur.</p>
-<form id="bookingForm">
-<label>Customer Name *</label><input name="customer_name" required maxlength="100" placeholder="Enter your name">
-<label>Mobile Number *</label><input name="customer_mobile" required inputmode="tel" pattern="[0-9+ -]{10,16}" placeholder="Your contact number">
-<label>Mobile Model *</label><input name="mobile_model" required placeholder="e.g. Samsung A15">
-<label>Service Type *</label><select name="service_type" required><option value="">Choose service</option><option>Home Visit</option><option>Pickup & Drop</option><option>Shop Visit</option></select>
-<label>Repair Problem *</label><textarea name="problem" required placeholder="Tell us the problem"></textarea>
-<label>Address (required for Home Visit / Pickup & Drop)</label><textarea name="address" placeholder="Full address / area"></textarea>
-<label>Additional Notes</label><textarea name="notes" placeholder="Any other details (optional)"></textarea>
-<button id="submitBtn" type="submit">Submit Booking</button>
-<div id="msg"></div>
-</form>
-<div class="small">RazaMobile Repairing Service Center · Islampur</div>
-</div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<header>
+ <a href="#" class="logo">Raza<span>Mobile</span></a>
+ <nav>
+  <a href="#home">Home</a>
+  <a href="#services">Services</a>
+  <a href="#about">About</a>
+  <a href="#booking" class="navbtn">Book Now</a>
+ </nav>
+</header>
+
+<main>
+<section class="hero" id="home">
+ <div>
+  <span class="tag">YOUR TRUSTED REPAIRING PARTNER</span>
+  <h1>Expert Mobile Repairing <span>At Your Convenience.</span></h1>
+  <p>Fast, reliable and affordable mobile repairing service in Islampur. Book a home visit, pickup & drop, or visit our shop.</p>
+  <div class="hero-buttons">
+   <a href="#booking" class="btn">Book a Service →</a>
+   <a href="https://wa.me/917478150393" class="btn-light">WhatsApp Us</a>
+  </div>
+ </div>
+ <div class="hero-art">
+  <div class="tool one">🔧 Expert Repair</div>
+  <div class="phone"><div class="screen">📱</div><small>RAZAMOBILE</small></div>
+  <div class="tool two">✓ Trusted Service</div>
+ </div>
+</section>
+
+<section id="services">
+ <div class="section-head">
+  <small>WHAT WE DO</small>
+  <h2>Our Repairing Services</h2>
+  <p>Professional solutions for your mobile phone problems.</p>
+ </div>
+ <div class="services">
+  <div class="service"><div class="ico">📱</div><h3>Mobile Repairing</h3><p>Display, battery, charging and other mobile repairing solutions.</p></div>
+  <div class="service"><div class="ico">🔬</div><h3>Chip Level Repair</h3><p>Advanced hardware and IC-level repairing support.</p></div>
+  <div class="service"><div class="ico">🏠</div><h3>Home Visit</h3><p>Book a service request from your home in our service area.</p></div>
+  <div class="service"><div class="ico">🚚</div><h3>Pickup & Drop</h3><p>Request pickup and return delivery for your device.</p></div>
+  <div class="service"><div class="ico">🔋</div><h3>Battery & Charging</h3><p>Battery, charging port and power-related repairs.</p></div>
+  <div class="service"><div class="ico">🛠️</div><h3>Software Service</h3><p>Software troubleshooting and supported phone services.</p></div>
+ </div>
+</section>
+
+<section class="about" id="about">
+ <div class="about-art">
+  <div><strong>RazaMobile</strong><span>Repairing Service Center</span><p>Quality • Trust • Customer Care</p></div>
+ </div>
+ <div>
+  <small style="color:#0756a8;font-weight:bold">ABOUT RAZAMOBILE</small>
+  <h2>Your Phone Deserves Expert Care</h2>
+  <p>RazaMobile is a mobile repairing service center in Islampur, focused on dependable repair solutions and customer satisfaction.</p>
+  <p>From common mobile issues to advanced hardware work, our goal is to provide helpful service with clear communication.</p>
+  <div class="check">✓ Customer-focused service</div>
+  <div class="check">✓ Repairing support for multiple models</div>
+  <div class="check">✓ Convenient booking options</div>
+ </div>
+</section>
+
+<section>
+ <div class="section-head">
+  <small>SIMPLE PROCESS</small>
+  <h2>How It Works</h2>
+  <p>Getting your mobile service started is easy.</p>
+ </div>
+ <div class="steps">
+  <div class="step"><b>1</b><h3>Book Your Service</h3><p>Fill in your details and describe the problem.</p></div>
+  <div class="step"><b>2</b><h3>We Contact You</h3><p>Our team will contact you to confirm the request.</p></div>
+  <div class="step"><b>3</b><h3>Get Your Service</h3><p>Choose the confirmed service arrangement and get help.</p></div>
+ </div>
+</section>
+
+<section class="reviews">
+ <div class="section-head">
+  <small>WHY RAZAMOBILE</small>
+  <h2>Customer First, Always</h2>
+  <p>We believe trust is built through honest communication and responsible service.</p>
+ </div>
+ <div class="review-grid">
+  <div class="review"><div class="stars">★★★★★</div><p>We value every customer and every device entrusted to us.</p><strong>Customer Care</strong></div>
+  <div class="review"><div class="stars">★★★★★</div><p>We aim to provide reliable solutions and clear service updates.</p><strong>Reliable Support</strong></div>
+  <div class="review"><div class="stars">★★★★★</div><p>Your trust inspires us to keep improving our service.</p><strong>Our Commitment</strong></div>
+ </div>
+</section>
+
+<section class="booking-area" id="booking">
+ <div class="booking-wrap">
+  <div class="booking-info">
+   <span class="tag">ONLINE BOOKING</span>
+   <h2>Need Mobile Repairing?</h2>
+   <p>Send your booking request. Our team will contact you to discuss the service and confirm availability.</p>
+   <p>📍 Islampur, Churipatti Road, West Bengal</p>
+   <p class="contact">📞 7478150393</p>
+   <p>WhatsApp us for assistance.</p>
+  </div>
+
+  <div class="form-card">
+   <h2>Book Your Service</h2>
+   <p>Fill out the form below to submit your request.</p>
+   <form id="bookingForm">
+    <div class="form-grid">
+     <div class="field">
+      <label for="customer_name">Customer Name *</label>
+      <input id="customer_name" name="customer_name" required placeholder="Your full name">
+     </div>
+     <div class="field">
+      <label for="customer_mobile">Mobile Number *</label>
+      <input id="customer_mobile" name="customer_mobile" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required placeholder="10 digit number">
+     </div>
+     <div class="field">
+      <label for="mobile_model">Mobile Model *</label>
+      <input id="mobile_model" name="mobile_model" required placeholder="e.g. Samsung A15">
+     </div>
+     <div class="field">
+      <label for="service_type">Service Type *</label>
+      <select id="service_type" name="service_type" required>
+       <option value="">Select service</option>
+       <option>Home Visit</option>
+       <option>Pickup & Drop</option>
+       <option>Shop Visit</option>
+      </select>
+     </div>
+     <div class="field full">
+      <label for="problem">Repair Problem *</label>
+      <textarea id="problem" name="problem" required placeholder="Describe your mobile problem"></textarea>
+     </div>
+     <div class="field full">
+      <label for="address">Address *</label>
+      <textarea id="address" name="address" required placeholder="Your complete address / area"></textarea>
+     </div>
+     <div class="field full">
+      <label for="notes">Additional Notes (Optional)</label>
+      <textarea id="notes" name="notes" placeholder="Any other details"></textarea>
+     </div>
+    </div>
+    <button class="submit" id="submitBtn" type="submit">Submit Booking Request →</button>
+    <div id="message" role="status" aria-live="polite"></div>
+   </form>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer>
+ <div class="logo">Raza<span>Mobile</span></div>
+ <p>Repairing Service Center | Islampur, West Bengal</p>
+ <p>📞 7478150393</p>
+ <p>© <span id="year"></span> RazaMobile. All Rights Reserved.</p>
+ <p><a href="https://wa.me/917478150393">Contact us on WhatsApp</a></p>
+</footer>
+
+<a class="whatsapp" href="https://wa.me/917478150393" target="_blank" rel="noopener">WhatsApp</a>
+
 <script>
 const SUPABASE_URL = "https://acwbjfmiccdbnlynkmzm.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_P2xxqCj29JspjcLrnJ17_Q_ll0c8ElB";
-const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const SUPABASE_KEY = "sb_publishable_P2xxqCj29JspjcLrnJ17_Q_ll0c8ElB";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+document.getElementById("year").textContent = new Date().getFullYear();
+
 const form = document.getElementById("bookingForm");
-const msg = document.getElementById("msg");
-const btn = document.getElementById("submitBtn");
-form.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const data = Object.fromEntries(new FormData(form).entries());
-  if ((data.service_type === "Home Visit" || data.service_type === "Pickup & Drop") && !data.address.trim()) {
-    msg.className = "err"; msg.textContent = "Please enter your address for this service."; return;
-  }
-  btn.disabled = true; btn.textContent = "Submitting...";
-  msg.className = ""; msg.style.display = "none";
-  const { error } = await db.from("doorstep_bookings").insert([{
-    customer_name: data.customer_name.trim(),
-    customer_mobile: data.customer_mobile.trim(),
-    mobile_model: data.mobile_model.trim(),
-    service_type: data.service_type,
-    problem: data.problem.trim(),
-    address: data.address.trim() || null,
-    notes: data.notes.trim() || null,
-    status: "New"
-  }]);
-  btn.disabled = false; btn.textContent = "Submit Booking";
-  if (error) {
-    msg.className = "err";
-    msg.textContent = "Booking could not be submitted. Please try again or contact RazaMobile. (" + error.message + ")";
-  } else {
-    msg.className = "ok";
-    msg.textContent = "Thank you! Your booking has been received. RazaMobile will contact you soon.";
-    form.reset();
-  }
+const submitBtn = document.getElementById("submitBtn");
+const message = document.getElementById("message");
+
+form.addEventListener("submit", async function(event) {
+ event.preventDefault();
+ message.textContent = "";
+ message.style.color = "#b42318";
+
+ const mobile = document.getElementById("customer_mobile").value.trim();
+ if (!/^[0-9]{10}$/.test(mobile)) {
+  message.textContent = "Please enter a valid 10-digit mobile number.";
+  return;
+ }
+
+ const booking = {
+  customer_name: document.getElementById("customer_name").value.trim(),
+  customer_mobile: mobile,
+  mobile_model: document.getElementById("mobile_model").value.trim(),
+  service_type: document.getElementById("service_type").value,
+  problem: document.getElementById("problem").value.trim(),
+  address: document.getElementById("address").value.trim(),
+  notes: document.getElementById("notes").value.trim()
+ };
+
+ submitBtn.disabled = true;
+ submitBtn.textContent = "Submitting...";
+
+ try {
+  const { error } = await db.from("doorstep_bookings").insert([booking]);
+  if (error) throw error;
+
+  message.style.color = "#138044";
+  message.textContent = "✓ Booking submitted successfully! RazaMobile will contact you soon.";
+  form.reset();
+ } catch (error) {
+  console.error("Booking error:", error);
+  message.style.color = "#b42318";
+  message.textContent = "Booking could not be submitted. Please try again or contact us on WhatsApp.";
+ } finally {
+  submitBtn.disabled = false;
+  submitBtn.textContent = "Submit Booking Request →";
+ }
 });
 </script>
 </body>
