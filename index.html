@@ -562,7 +562,7 @@ async function loadDoorstepBookings(){
  body.innerHTML='<tr><td colspan="9">Loading bookings…</td></tr>';msg.textContent='';
  const {data,error}=await db.from('doorstep_bookings').select('*').order('created_at',{ascending:false});
  if(error){body.innerHTML='<tr><td colspan="9" class="error">Could not load bookings: '+esc(error.message)+'</td></tr>';return}
- if(!data||!data.length){body.innerHTML='<tr><td colspan="9">No doorstep bookings yet.</td></tr>';return}
+ if(!data||!data.length){window.doorstepRows=[];body.innerHTML='<tr><td colspan="9">No doorstep bookings yet.</td></tr>';return}
  body.innerHTML=data.map(b=>{
   const date=b.created_at?new Date(b.created_at).toLocaleString('en-IN'):'—';
   const phone=String(b.customer_mobile||'').replace(/\D/g,'');
@@ -575,7 +575,7 @@ async function loadDoorstepBookings(){
    <td><select onchange="updateDoorstepStatus('${b.id}',this.value)">
     ${['New','Accepted','In Progress','Completed','Rejected'].map(st=>`<option ${b.status===st?'selected':''}>${st}</option>`).join('')}
    </select></td>
-   <td>${wa?`<a target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(message)}">WhatsApp</a>`:'—'}<br><button type="button" class="secondary" style="margin-top:5px" onclick="copyDoorstepDetails('${b.id}')">Copy Details</button></td>
+   <td>${wa?`<a target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(message)}">WhatsApp</a>`:'—'}<br><button type="button" class="secondary" style="margin-top:5px" onclick="copyDoorstepDetails('${b.id}')">Copy Details</button>${currentRole==='owner'?`<br><button type="button" class="danger" style="margin-top:5px" onclick="deleteDoorstepBooking('${b.id}')">Delete</button>`:''}</td>
   </tr>`;
  }).join('');
  window.doorstepRows=data;
@@ -664,7 +664,6 @@ async function updateDoorstepStatus(id,status){
     '📱 Mobile Model: '+(b.mobile_model||'—'),
     '🔧 Problem: '+(b.problem||'—'),
     '🛵 Service: '+(b.service_type||'—'),
-    '📍 Address: '+(b.address||'—'),
     '',
     'Our team will contact you shortly.',
     '',
@@ -689,6 +688,20 @@ async function updateDoorstepStatus(id,status){
   alert('Doorstep update failed: '+(error.message||String(error)));
   await loadDoorstepBookings();
  }
+}
+async function deleteDoorstepBooking(id){
+ if(currentRole!=='owner'){
+  alert('Only the Owner can delete doorstep bookings.');
+  return;
+ }
+ const b=(window.doorstepRows||[]).find(x=>String(x.id)===String(id));
+ if(!b){alert('Booking not found. Please refresh the list.');return}
+ const customer=b.customer_name||'this customer';
+ if(!confirm('Permanently delete the Doorstep Booking for '+customer+'? This cannot be undone.'))return;
+ const {error}=await db.from('doorstep_bookings').delete().eq('id',id);
+ if(error){alert('Delete failed: '+error.message);return}
+ await loadDoorstepBookings();
+ alert('Doorstep booking deleted successfully.');
 }
 async function copyDoorstepDetails(id){
  const b=(window.doorstepRows||[]).find(x=>String(x.id)===String(id));
