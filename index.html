@@ -581,9 +581,64 @@ async function loadDoorstepBookings(){
  window.doorstepRows=data;
 }
 async function updateDoorstepStatus(id,status){
- const {error}=await db.from('doorstep_bookings').update({status}).eq('id',id);
- if(error){alert('Doorstep status update failed: '+error.message);return}
- await loadDoorstepBookings();
+ const msg=document.getElementById('doorstepMessage');
+ try{
+  if(status==='Accepted'){
+   // Load the complete booking before creating its linked repair record.
+   const {data:booking,error:bookingError}=await db.from('doorstep_bookings').select('*').eq('id',id).single();
+   if(bookingError)throw bookingError;
+   if(!booking)throw new Error('Booking not found. Please refresh and try again.');
+
+   // Prevent duplicate repair records if Accept is selected more than once.
+   const {data:existing,error:checkError}=await db.from('repair_jobs').select('id').eq('doorstep_booking_id',String(id)).maybeSingle();
+   if(checkError)throw checkError;
+
+   if(!existing){
+    const bookingNotes=[
+     'DOORSTEP BOOKING',
+     'Service Type: '+(booking.service_type||'—'),
+     'Address: '+(booking.address||'—'),
+     'Customer Notes: '+(booking.notes||'—')
+    ].join('\n');
+    const repairRow={
+     customer_name:booking.customer_name||'',
+     customer_mobile:booking.customer_mobile||'',
+     mobile_model:booking.mobile_model||'',
+     device_name:booking.mobile_model||'',
+     problem:booking.problem||'Doorstep service request',
+     repair_status:'Pending',
+     staff_name:'Owner',
+     total_bill:0,
+     final_cost:0,
+     estimated_cost:0,
+     advance_payment:0,
+     notes:bookingNotes,
+     doorstep_booking_id:String(id)
+    };
+    const {error:insertError}=await db.from('repair_jobs').insert(repairRow);
+    if(insertError){
+     // A second click can race the first insert; the unique index prevents duplicates.
+     if(insertError.code!=='23505')throw insertError;
+    }
+   }
+  }
+
+  const {error:updateError}=await db.from('doorstep_bookings').update({status}).eq('id',id);
+  if(updateError)throw updateError;
+  if(status==='Accepted'){
+   msg.className='success';
+   msg.textContent='Booking accepted. A Pending repair record has been added to Customer Records.';
+   await loadJobs();
+  }else{
+   msg.className='muted';
+   msg.textContent='Booking status updated.';
+  }
+  await loadDoorstepBookings();
+ }catch(error){
+  msg.className='error';
+  msg.textContent='Could not update booking: '+(error.message||String(error));
+  await loadDoorstepBookings();
+ }
 }
 async function copyDoorstepDetails(id){
  const b=(window.doorstepRows||[]).find(x=>String(x.id)===String(id));
