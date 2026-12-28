@@ -581,62 +581,112 @@ async function loadDoorstepBookings(){
  window.doorstepRows=data;
 }
 async function updateDoorstepStatus(id,status){
- const msg=document.getElementById('doorstepMessage');
+ const b=(window.doorstepRows||[]).find(x=>String(x.id)===String(id));
+ if(!b){alert('Booking not found. Please refresh the list.');return}
+
+ // Open a blank tab immediately from the user's click so the browser does not block WhatsApp.
+ let waWindow=null;
+ let waPhone='';
+ if(status==='Accepted'){
+  waPhone=String(b.customer_mobile||'').replace(/\D/g,'');
+  if(waPhone.length===10)waPhone='91'+waPhone;
+  if(waPhone.length<11||waPhone.length>13){
+   alert('Customer mobile number is missing or invalid. Booking status can still be updated, but WhatsApp cannot be opened.');
+  }else{
+   waWindow=window.open('about:blank','_blank');
+  }
+ }
+
  try{
+  let linkedJob=null;
+
+  // When accepting, create one linked repair job only. The unique database index
+  // on doorstep_booking_id prevents duplicate jobs if Accept is clicked again.
   if(status==='Accepted'){
-   // Load the complete booking before creating its linked repair record.
-   const {data:booking,error:bookingError}=await db.from('doorstep_bookings').select('*').eq('id',id).single();
-   if(bookingError)throw bookingError;
-   if(!booking)throw new Error('Booking not found. Please refresh and try again.');
+   const bookingKey=String(b.id);
+   const {data:existing,error:findError}=await db
+    .from('repair_jobs').select('*').eq('doorstep_booking_id',bookingKey).maybeSingle();
 
-   // Prevent duplicate repair records if Accept is selected more than once.
-   const {data:existing,error:checkError}=await db.from('repair_jobs').select('id').eq('doorstep_booking_id',String(id)).maybeSingle();
-   if(checkError)throw checkError;
+   if(findError)throw findError;
+   linkedJob=existing;
 
-   if(!existing){
-    const bookingNotes=[
-     'DOORSTEP BOOKING',
-     'Service Type: '+(booking.service_type||'—'),
-     'Address: '+(booking.address||'—'),
-     'Customer Notes: '+(booking.notes||'—')
-    ].join('\n');
-    const repairRow={
-     customer_name:booking.customer_name||'',
-     customer_mobile:booking.customer_mobile||'',
-     mobile_model:booking.mobile_model||'',
-     device_name:booking.mobile_model||'',
-     problem:booking.problem||'Doorstep service request',
+   if(!linkedJob){
+    const notes=[b.service_type?'Service: '+b.service_type:'',b.address?'Address: '+b.address:'',b.notes?'Booking Notes: '+b.notes:'']
+     .filter(Boolean).join('\n');
+    const row={
+     customer_name:b.customer_name||'',
+     customer_mobile:b.customer_mobile||'',
+     mobile_model:b.mobile_model||'',
+     device_name:b.mobile_model||'',
+     problem:b.problem||'Doorstep service booking',
      repair_status:'Pending',
      staff_name:'Owner',
      total_bill:0,
      final_cost:0,
      estimated_cost:0,
      advance_payment:0,
-     notes:bookingNotes,
-     doorstep_booking_id:String(id)
+     notes:notes,
+     doorstep_booking_id:bookingKey
     };
-    const {error:insertError}=await db.from('repair_jobs').insert(repairRow);
+    const {data:created,error:insertError}=await db
+     .from('repair_jobs').insert(row).select('*').single();
+
     if(insertError){
-     // A second click can race the first insert; the unique index prevents duplicates.
-     if(insertError.code!=='23505')throw insertError;
+     // If another request created it at the same time, reuse that job.
+     if(insertError.code==='23505'){
+      const {data:duplicate,error:duplicateError}=await db
+       .from('repair_jobs').select('*').eq('doorstep_booking_id',bookingKey).maybeSingle();
+      if(duplicateError)throw duplicateError;
+      linkedJob=duplicate;
+     }else{
+      throw insertError;
+     }
+    }else{
+     linkedJob=created;
     }
    }
+   if(!linkedJob)throw new Error('Repair job was not created or could not be found.');
   }
 
   const {error:updateError}=await db.from('doorstep_bookings').update({status}).eq('id',id);
   if(updateError)throw updateError;
-  if(status==='Accepted'){
-   msg.className='success';
-   msg.textContent='Booking accepted. A Pending repair record has been added to Customer Records.';
-   await loadJobs();
-  }else{
-   msg.className='muted';
-   msg.textContent='Booking status updated.';
+
+  if(status==='Accepted' && waWindow && linkedJob){
+   const jobNo=getJobSheetNo(linkedJob);
+   const message=[
+    '🎉 BOOKING ACCEPTED!',
+    '',
+    'Hello '+(b.customer_name||'Customer')+' 👋',
+    '',
+    'Your doorstep service booking has been accepted by RazaMobile Repairing Service Center.',
+    '',
+    '🎫 Job Sheet No.: '+jobNo,
+    '📱 Mobile Model: '+(b.mobile_model||'—'),
+    '🔧 Problem: '+(b.problem||'—'),
+    '🛵 Service: '+(b.service_type||'—'),
+    '📍 Address: '+(b.address||'—'),
+    '',
+    'Our team will contact you shortly.',
+    '',
+    'Thank you for choosing RazaMobile ❤️',
+    'Your Trust Is Our Capital.',
+    'আপনাদের বিশ্বাসই আমাদের পুঁজি।',
+    '',
+    'Visit Again – We’re Always Here for You!',
+    'আবার আসবেন – আমরা সবসময় আপনাদের পাশে আছি।',
+    '',
+    'RazaMobile | Islampur, Churipatti Road | 7478150393'
+   ].join('\n');
+   waWindow.location.href='https://wa.me/'+waPhone+'?text='+encodeURIComponent(message);
+  }else if(waWindow){
+   waWindow.close();
   }
+
   await loadDoorstepBookings();
+  await loadJobs();
  }catch(error){
-  msg.className='error';
-  msg.textContent='Could not update booking: '+(error.message||String(error));
+  if(waWindow)waWindow.close();
+  alert('Doorstep update failed: '+(error.message||String(error)));
   await loadDoorstepBookings();
  }
 }
